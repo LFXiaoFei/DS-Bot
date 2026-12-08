@@ -1,14 +1,15 @@
 import { Component, createElement as h, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { isMainOf } from './sources.js'
-import { ApiIcon, BlocksIcon, CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, CloseIcon, CompassIcon, ConnectorIcon, GlobeIcon, InfoIcon, KeyboardIcon, LayersIcon, MonitorIcon, OverviewIcon, PaletteIcon, PersonIcon, PhoneIcon, PlusIcon, PuzzleIcon, SearchIcon, SendIcon, ShieldIcon, SlidersIcon, TerminalIcon, WaveIcon, SETTINGS_ICONS } from './icons.js'
+import { ApiIcon, BlocksIcon, CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, CloseIcon, CompassIcon, ConnectorIcon, GlobeIcon, InfoIcon, KeyboardIcon, LayersIcon, MonitorIcon, OverviewIcon, PaletteIcon, PersonIcon, PhoneIcon, PlusIcon, PuzzleIcon, SearchIcon, SendIcon, ShieldIcon, SlidersIcon, TerminalIcon, TrashIcon, WaveIcon, SETTINGS_ICONS } from './icons.js'
 import { IconAgentPresetOutlineMedium, IconArchiveOutlineMedium, IconSettingsOutlineMedium, IconUserOutlineMedium } from './dsh-primitives.js'
 import { AdminStar, BotAvatar, RoomAvatar } from './mark.js'
 import { AgentBadge } from './agent-badge.js'
 import { modelLine } from './bot-models-page.js'
 import { settingsOwnsKeyboard, useCloseLayer, useEscape } from './overlay-hooks.js'
 export { settingsOwnsKeyboard }
-import { Choice, Segmented, SelectMenu, SettingRow as SetRow, SettingSection as SetSection, Switch } from './ui/controls.js'
-import { useGlide } from './motion.js'
+import { Choice, SearchInput, Segmented, SelectMenu, SettingRow as SetRow, SettingSection as SetSection, Switch } from './ui/controls.js'
+import { Dialog } from './ui/dialog.js'
+import { useGlide, useLinger } from './motion.js'
 import { KeyIcon } from './secret-card.js'
 import { FeedbackIcon } from './feedback.js'
 import { SettingsTour, canAutoStartTour, hasSectionTour, markTourSeen } from './settings-tour.js'
@@ -461,48 +462,277 @@ function MainBotsSection({ roster, actions, run }) {
       })) : null)
 }
 
-function BotsPage({ roster, actions, run }) {
+// The settings `run` reports a failed action on the error line and resolves false, so a
+// batch that only awaited it could not tell which Bot failed. This keeps the failure.
+async function settleAction(run, make) {
+  let failure = null
+  const task = Promise.resolve().then(make).catch((error) => {
+    failure = error ?? new Error('Unknown error')
+    throw failure
+  })
+  try {
+    await run(task)
+  } catch (error) {
+    if (failure === null) failure = error ?? new Error('Unknown error')
+  }
+  return failure
+}
+
+const failureText = failure => failure?.message ?? String(failure)
+
+// The All Bots list with a search field, and a selection mode that deletes several Bots
+// at once. Main Bots stay listed but cannot be picked: the host refuses to delete them.
+export function BotsPage({ roster, actions, run }) {
   const readOnly = Boolean(roster?.readOnly)
+  const bots = roster.bots ?? []
+  const [query, setQuery] = useState('')
+  const [selecting, setSelecting] = useState(false)
+  const [selected, setSelected] = useState(() => new Set())
+  const [pending, setPending] = useState(null)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [dialogShown, dialogLeaving] = useLinger(confirmOpen, 120)
+  const [busy, setBusy] = useState(false)
+  const [results, setResults] = useState(null)
+  const needle = query.trim().toLowerCase()
+  const shown = needle === '' ? bots : bots.filter(bot => [bot.name, bot.role, bot.engine, modelLine(bot, roster)].some(value => (value ?? '').toLowerCase().includes(needle)))
+  const canDelete = bot => !isMainOf(roster, bot.id)
+  const deletable = bots.filter(canDelete)
+  const selectedBots = bots.filter(bot => selected.has(bot.id))
+  const toggle = (id) => {
+    if (busy || readOnly) return
+    setSelected((previous) => {
+      const next = new Set(previous)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+  const startSelecting = () => {
+    if (busy || readOnly) return
+    setSelected(new Set())
+    setResults(null)
+    setSelecting(true)
+  }
+  const stopSelecting = () => {
+    if (busy) return
+    setSelecting(false)
+    setSelected(new Set())
+  }
+  const askDelete = () => {
+    const chosen = bots.filter(bot => selected.has(bot.id) && canDelete(bot))
+    if (busy || chosen.length === 0) return
+    setPending(chosen)
+    setConfirmOpen(true)
+  }
+  const closeConfirm = () => { if (!busy) setConfirmOpen(false) }
+  const deleteChosen = async () => {
+    const list = pending ?? []
+    if (busy || list.length === 0) return
+    setBusy(true)
+    let deleted = 0
+    const failed = []
+    // One Bot at a time: the host saves the team after each, and one failure never
+    // stops the Bots after it. `after` refreshes the roster between calls.
+    for (const bot of list) {
+      const failure = await settleAction(run, () => actions.deleteBot(bot.id))
+      if (failure === null) deleted += 1
+      else failed.push({ id: bot.id, name: bot.name, message: failureText(failure) })
+    }
+    setBusy(false)
+    setConfirmOpen(false)
+    setSelecting(false)
+    setSelected(new Set())
+    setResults({ deleted, total: list.length, failed })
+  }
   const newBotBtn = h('button', { type: 'button', className: 'bt-soft bt-soft-sm bt-with-icon', 'data-tour': 'new-bot', disabled: readOnly, onClick: () => actions.openSettings('bots', 'new') }, h(PlusIcon), t('New Bot'))
+  const selectBtn = readOnly ? null : h('button', {
+    type: 'button',
+    className: 'bt-soft bt-soft-sm',
+    disabled: busy || (!selecting && deletable.length === 0),
+    onClick: () => (selecting ? stopSelecting() : startSelecting()),
+  }, selecting ? t('Done') : t('Select Bots'))
+  const orphanRooms = pending === null ? [] : [...new Set((roster.rooms ?? [])
+    .filter(room => pending.some(bot => bot.id === room.admin) && room.members?.includes(room.admin))
+    .map(room => room.name))]
   return [
     h(MainBotsSection, { key: 'main', roster, actions, run }),
-    h(SetSection, { key: 'bots', title: t('All Bots · {count}', { count: roster.bots.length }), action: newBotBtn, tour: 'bot-list' },
-      roster.bots.map(bot => h('button', { key: bot.id, type: 'button', className: 'bt-set-row', onClick: () => actions.openSettings('bots', bot.id) },
-        h('span', { className: 'bt-set-bot' },
-          h(BotAvatar, { bot, size: 28, badge: false, live: false }),
-          h('span', { className: 'bt-row-title' }, bot.name),
-          bot.engine ? h(AgentBadge, { engine: bot.engine }) : null,
-          bot.role ? h('span', { className: 'bt-tag' }, bot.role) : null,
-          isMainOf(roster, bot.id) ? h('span', { className: 'bt-tag' }, t('Main Bot')) : null,
-          bot.hidden && !isMainOf(roster, bot.id) ? h('span', { className: 'bt-tag' }, t('Hidden')) : null,
-          bot.private === true ? h('span', { className: 'bt-tag' }, t('Private')) : null,
-          bot.blocked !== undefined ? h('span', { className: 'bt-tag', 'data-tone': 'warn' }, t('Needs fix')) : null),
-        h('span', { className: 'bt-set-hint bt-set-bot-model' }, modelLine(bot, roster)),
-        h('span', { className: 'bt-chevron' }, h(ChevronRightIcon))))),
+    h(SetSection, { key: 'bots', title: t('All Bots · {count}', { count: bots.length }), action: h('div', { className: 'bt-bot-head-actions' }, selectBtn, newBotBtn), tour: 'bot-list' },
+      h('div', { key: 'search', className: 'bt-set-row bt-bot-search' },
+        h('div', { className: 'bt-set-copy' },
+          h(SearchInput, { value: query, onChange: setQuery, placeholder: t('Search Bots'), label: t('Search Bots') }))),
+      selecting ? h('div', { key: 'bar', className: 'bt-set-row bt-bm-bar', role: 'group', 'aria-label': t('Select Bots') },
+        h('span', { className: 'bt-set-copy' },
+          h('span', null, t('{selected} of {total} selected', { selected: selectedBots.length, total: bots.length })),
+          deletable.length < bots.length ? h('span', { className: 'bt-set-hint' }, t('A Main Bot cannot be deleted; remove its Main Bot role first')) : null),
+        h('div', { className: 'bt-set-control bt-bm-actions' },
+          h('button', {
+            type: 'button', className: 'bt-soft bt-soft-sm',
+            disabled: busy || shown.filter(canDelete).length === 0,
+            onClick: () => setSelected(previous => new Set([...previous, ...shown.filter(canDelete).map(bot => bot.id)])),
+          }, t('Select all')),
+          selectedBots.length > 0 ? h('button', { type: 'button', className: 'bt-soft bt-soft-sm', disabled: busy, onClick: () => setSelected(new Set()) }, t('Clear')) : null,
+          h('button', {
+            type: 'button', className: 'bt-soft bt-soft-sm bt-danger-btn',
+            disabled: busy || selectedBots.length === 0, onClick: askDelete,
+          }, busy ? `${t('Delete')}…` : `${t('Delete')} (${selectedBots.length})`))) : null,
+      results !== null ? h('div', { key: 'results', className: 'bt-set-row bt-bm-summary', role: 'status' },
+        h('span', { className: 'bt-set-copy' },
+          h('span', null, t('Deleted {count} of {total} Bots.', { count: results.deleted, total: results.total })),
+          ...results.failed.map(entry => h('span', { key: entry.id, className: 'bt-set-hint bt-danger' }, t('Could not delete {name}: {error}', { name: entry.name, error: entry.message }))))) : null,
+      shown.length === 0
+        ? h('div', { key: 'empty', className: 'bt-set-row' }, h('span', { className: 'bt-set-hint' }, t('Nothing matches')))
+        : shown.map((bot) => {
+            const main = isMainOf(roster, bot.id)
+            const picked = selected.has(bot.id)
+            return h('button', {
+              key: bot.id,
+              type: 'button',
+              className: selecting ? 'bt-set-row bt-bm-row' : 'bt-set-row',
+              'data-selected': selecting && picked ? '' : undefined,
+              'data-local': selecting && main ? '' : undefined,
+              'aria-pressed': selecting ? picked : undefined,
+              disabled: selecting && (main || busy),
+              title: selecting && main ? t('A Main Bot cannot be deleted; remove its Main Bot role first') : undefined,
+              onClick: () => {
+                if (!selecting) actions.openSettings('bots', bot.id)
+                else if (!main) toggle(bot.id)
+              },
+            },
+            selecting ? h('span', { className: 'bt-bm-check' },
+              h('span', { className: 'bt-bm-box', 'data-on': picked ? '' : undefined, 'aria-hidden': true }, picked ? h(CheckIcon) : null)) : null,
+            h('span', { className: 'bt-set-bot' },
+              h(BotAvatar, { bot, size: 28, badge: false, live: false }),
+              h('span', { className: 'bt-row-title' }, bot.name),
+              bot.engine ? h(AgentBadge, { engine: bot.engine }) : null,
+              bot.role ? h('span', { className: 'bt-tag' }, bot.role) : null,
+              isMainOf(roster, bot.id) ? h('span', { className: 'bt-tag' }, t('Main Bot')) : null,
+              bot.hidden && !isMainOf(roster, bot.id) ? h('span', { className: 'bt-tag' }, t('Hidden')) : null,
+              bot.private === true ? h('span', { className: 'bt-tag' }, t('Private')) : null,
+              bot.blocked !== undefined ? h('span', { className: 'bt-tag', 'data-tone': 'warn' }, t('Needs fix')) : null),
+            h('span', { className: 'bt-set-hint bt-set-bot-model' }, modelLine(bot, roster)),
+            selecting ? null : h('span', { className: 'bt-chevron' }, h(ChevronRightIcon)))
+          })),
     h(KeptPrivateSection, { key: 'kept', roster, actions, run, Section: SetSection, Row: SetRow }),
+    dialogShown && pending !== null ? h(Dialog, {
+      key: 'confirm',
+      open: true,
+      leaving: dialogLeaving,
+      size: 'sm',
+      title: t('Delete {count} Bots?', { count: pending.length }),
+      onClose: closeConfirm,
+      footer: [
+        h('button', { key: 'cancel', type: 'button', className: 'bt-soft bt-soft-sm', disabled: busy, onClick: closeConfirm }, t('Cancel')),
+        h('button', { key: 'delete', type: 'button', className: 'bt-soft bt-soft-sm bt-danger-btn', disabled: busy, onClick: () => void deleteChosen() }, busy ? `${t('Delete')}…` : `${t('Delete')} (${pending.length})`),
+      ],
+    }, h('div', { className: 'bt-bot-confirm' },
+      h('p', null, t('Their chats are archived.')),
+      h('p', { className: 'bt-set-hint' }, pending.map(bot => bot.name).join(' · ')),
+      orphanRooms.length > 0 ? h('p', { className: 'bt-set-hint bt-danger' }, t('{names} will have no admin.', { names: orphanRooms.join(', ') })) : null)) : null,
   ]
 }
 
-function GroupsPage({ roster, actions, run }) {
+// Group chats, each row with a delete action: the group and its Bots leave together.
+// Main Bots stay, because the host never lets anyone delete one.
+export function GroupsPage({ roster, actions, run }) {
   const readOnly = Boolean(roster?.readOnly)
   const [creating, setCreating] = useState(false)
+  const [pending, setPending] = useState(null)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [dialogShown, dialogLeaving] = useLinger(confirmOpen, 120)
+  const [busy, setBusy] = useState(false)
+  const [results, setResults] = useState(null)
+  const membersOf = room => (room.members ?? []).map(id => roster.byId[id]).filter(Boolean)
+  const askDelete = (room) => {
+    if (busy || readOnly) return
+    const members = membersOf(room)
+    setResults(null)
+    setPending({
+      room,
+      victims: members.filter(bot => !isMainOf(roster, bot.id)),
+      kept: members.filter(bot => isMainOf(roster, bot.id)),
+    })
+    setConfirmOpen(true)
+  }
+  const closeConfirm = () => { if (!busy) setConfirmOpen(false) }
+  const deleteGroup = async () => {
+    const job = pending
+    if (busy || job === null) return
+    setBusy(true)
+    let deleted = 0
+    const failed = []
+    // Bots go first: if one cannot be deleted the group stays, so the user can retry.
+    for (const bot of job.victims) {
+      const failure = await settleAction(run, () => actions.deleteBot(bot.id))
+      if (failure === null) deleted += 1
+      else failed.push({ id: bot.id, name: bot.name, message: failureText(failure) })
+    }
+    const roomFailure = await settleAction(run, () => actions.deleteRoom(job.room.id))
+    setBusy(false)
+    setConfirmOpen(false)
+    setResults({
+      name: job.room.name,
+      total: job.victims.length,
+      deleted,
+      roomDeleted: roomFailure === null,
+      roomError: roomFailure === null ? '' : failureText(roomFailure),
+      failed,
+    })
+  }
   const newGroupBtn = creating ? null : h('button', { type: 'button', className: 'bt-soft bt-soft-sm bt-with-icon', 'data-tour': 'new-group', disabled: readOnly || roster.bots.length < 2, title: roster.bots.length < 2 ? t('A group chat needs at least two Bots') : undefined, onClick: () => setCreating(true) }, h(PlusIcon), t('Create group chat'))
+  const elsewhere = pending === null ? [] : [...new Set(pending.victims.flatMap(bot => (roster.rooms ?? [])
+    .filter(room => room.id !== pending.room.id && (room.members ?? []).includes(bot.id))
+    .map(room => room.name)))]
+  const orphanRooms = pending === null ? [] : [...new Set((roster.rooms ?? [])
+    .filter(room => room.id !== pending.room.id && pending.victims.some(bot => room.admin === bot.id))
+    .map(room => room.name))]
   return [
     creating ? h(NewGroupForm, { key: 'create', roster, actions, run, onCancel: () => setCreating(false), onCreated: room => actions.openSettings('groups', room.id) }) : null,
     h(SetSection, { key: 'groups', title: t('Group chats · {count}', { count: roster.rooms.length }), action: newGroupBtn, tour: 'group-list' },
+      results !== null ? h('div', { key: 'results', className: 'bt-set-row bt-bm-summary', role: 'status' },
+        h('span', { className: 'bt-set-copy' },
+          h('span', null, results.roomDeleted
+            ? t('Deleted {name} and {count} Bots.', { name: results.name, count: results.deleted })
+            : t('Could not delete the group {name}: {error}', { name: results.name, error: results.roomError })),
+          !results.roomDeleted && results.total > 0
+            ? h('span', { className: 'bt-set-hint' }, t('Deleted {count} of {total} Bots.', { count: results.deleted, total: results.total }))
+            : null,
+          ...results.failed.map(entry => h('span', { key: entry.id, className: 'bt-set-hint bt-danger' }, t('Could not delete {name}: {error}', { name: entry.name, error: entry.message }))))) : null,
       roster.rooms.length === 0
         ? h('div', { className: 'bt-set-row' }, h('span', { className: 'bt-set-hint' }, t('No group chats yet.')))
         : roster.rooms.map((room) => {
             const admin = roster.byId[room.admin]
-            return h('button', { key: room.id, type: 'button', className: 'bt-set-row', onClick: () => actions.openSettings('groups', room.id) },
-              h('span', { className: 'bt-set-bot' },
-                h(RoomAvatar, { room, roster, size: 28 }),
-                h('span', { className: 'bt-row-title' }, room.name),
-                h('span', { className: 'bt-tag' }, t('{count} members', { count: room.members.length })),
-                admin ? h('span', { className: 'bt-tag bt-tag-admin' }, h(AdminStar), admin.name) : null,
-                room.hidden ? h('span', { className: 'bt-tag' }, t('Hidden')) : null),
-              h('span', { className: 'bt-chevron' }, h(ChevronRightIcon)))
+            return h('div', { key: room.id, className: 'bt-set-row bt-gp-row' },
+              h('button', { type: 'button', className: 'bt-gp-open', onClick: () => actions.openSettings('groups', room.id) },
+                h('span', { className: 'bt-set-bot' },
+                  h(RoomAvatar, { room, roster, size: 28 }),
+                  h('span', { className: 'bt-row-title' }, room.name),
+                  h('span', { className: 'bt-tag' }, t('{count} members', { count: room.members.length })),
+                  admin ? h('span', { className: 'bt-tag bt-tag-admin' }, h(AdminStar), admin.name) : null,
+                  room.hidden ? h('span', { className: 'bt-tag' }, t('Hidden')) : null),
+                h('span', { className: 'bt-chevron' }, h(ChevronRightIcon))),
+              h('button', {
+                type: 'button', className: 'bt-mini bt-gp-delete', disabled: readOnly || busy,
+                'aria-label': t('Delete group and its Bots'), title: t('Delete group and its Bots'),
+                onClick: () => askDelete(room),
+              }, h(TrashIcon)))
           })),
+    dialogShown && pending !== null ? h(Dialog, {
+      key: 'confirm',
+      open: true,
+      leaving: dialogLeaving,
+      size: 'sm',
+      title: t('Delete {name} and its Bots?', { name: pending.room.name }),
+      onClose: closeConfirm,
+      footer: [
+        h('button', { key: 'cancel', type: 'button', className: 'bt-soft bt-soft-sm', disabled: busy, onClick: closeConfirm }, t('Cancel')),
+        h('button', { key: 'delete', type: 'button', className: 'bt-soft bt-soft-sm bt-danger-btn', disabled: busy, onClick: () => void deleteGroup() }, busy ? `${t('Delete')}…` : `${t('Delete')} (${pending.victims.length + 1})`),
+      ],
+    }, h('div', { className: 'bt-bot-confirm' },
+      h('p', null, t('Its Bots are deleted too. Their chats are archived.')),
+      pending.victims.length > 0 ? h('p', { className: 'bt-set-hint' }, pending.victims.map(bot => bot.name).join(' · ')) : null,
+      pending.kept.length > 0 ? h('p', { className: 'bt-set-hint' }, t('Kept: {names}', { names: pending.kept.map(bot => bot.name).join(', ') })) : null,
+      elsewhere.length > 0 ? h('p', { className: 'bt-set-hint bt-danger' }, t('The Bots also leave these group chats: {names}', { names: elsewhere.join(', ') })) : null,
+      orphanRooms.length > 0 ? h('p', { className: 'bt-set-hint bt-danger' }, t('{names} will have no admin.', { names: orphanRooms.join(', ') })) : null)) : null,
   ]
 }
 

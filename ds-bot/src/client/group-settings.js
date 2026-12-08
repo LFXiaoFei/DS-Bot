@@ -221,6 +221,14 @@ export const GROUP_SETTINGS_CSS = `
 .bt-gs-who:hover .bt-row-title{text-decoration:underline;text-underline-offset:2px}
 .bt-gs-add{gap:8px;color:var(--bt-ink-2)}
 .bt-gs-pick{gap:10px;animation:bt-rise .16s ease-out}
+.bt-gp-row{gap:8px;padding-right:10px;transition:background-color .14s ease}
+.bt-gp-row:hover{background:var(--bt-hover)}
+.bt-gp-open{flex:1;min-width:0;display:flex;align-items:center;gap:16px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:13px;line-height:18px;text-align:left;cursor:pointer}
+.bt-gp-open:hover .bt-chevron{transform:translateX(2px);color:var(--bt-ink-2)}
+.bt-gp-delete{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;color:var(--bt-ink-3)}
+.bt-gp-delete svg{width:14px;height:14px}
+@media (max-width:768px){.bt-gp-row{flex-direction:row;align-items:center}}
+@container (max-width:440px){.bt-gp-row{flex-direction:row;align-items:center}}
 .bt-bs-stack .bt-seg{align-self:stretch}
 .bt-gt{display:flex;flex-direction:column;gap:4px}
 .bt-gt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}

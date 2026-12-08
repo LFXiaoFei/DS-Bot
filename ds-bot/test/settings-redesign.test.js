@@ -1471,6 +1471,166 @@ test('Overview lists a Bot the model stopped once, and the Bots list shows engin
   })
 })
 
+test('Bots settings search the list and delete several Bots in one batch', async () => {
+  const code = await loadBundle("export { BotsPage } from './src/client/settings.js'")
+  await withGlobals(async () => {
+    const harness = makeStatefulReact()
+    const mod = { exports: {} }
+    new Function('module', 'exports', 'require', code)(mod, mod.exports, id => (
+      id === '@deepseek-ai/dsh-client-ui-primitives' ? primitivesStub : id === 'react-dom' ? { createPortal: el => el } : harness.React
+    ))
+    const { BotsPage } = mod.exports
+    const bots = [
+      { id: 'chief', name: 'Chief', model: 'deepseek/deepseek-chat' },
+      { id: 'writer', name: 'Writer', model: 'deepseek/deepseek-chat' },
+      { id: 'coder', name: 'Coder', role: 'Code', model: 'deepseek/deepseek-chat' },
+    ]
+    const rooms = [
+      { id: 'r1', name: 'Design', members: ['chief', 'writer'], admin: 'chief' },
+      { id: 'r2', name: 'Docs', members: ['writer', 'coder'], admin: 'writer' },
+    ]
+    const roster = {
+      ...baseRoster,
+      bots,
+      rooms,
+      roomsById: Object.fromEntries(rooms.map(room => [room.id, room])),
+      byId: Object.fromEntries(bots.map(bot => [bot.id, bot])),
+      mainBotIds: ['chief'],
+    }
+    const deleted = []
+    const opened = []
+    const actions = {
+      openSettings: (page, id) => opened.push([page, id]),
+      deleteBot: (id) => { deleted.push(id); return Promise.resolve() },
+    }
+    const draw = () => harness.render(harness.React.createElement(BotsPage, { roster, actions, run: promise => promise }))
+    const botRows = tree => findAll(tree, n => n.type === 'button' && String(n.props?.className ?? '').split(' ').includes('bt-set-row')
+      && findAll(n, c => c.props?.className === 'bt-row-title').length === 1)
+    const titleOf = row => textOf(findAll(row, n => n.props?.className === 'bt-row-title')[0])
+    const button = (tree, text) => findAll(tree, n => n.type === 'button' && textOf(n) === text)[0]
+    const rowOf = (tree, name) => botRows(tree).find(row => titleOf(row) === name)
+
+    let tree = draw()
+    assert.deepEqual(botRows(tree).map(titleOf), ['Chief', 'Writer', 'Coder'])
+
+    // Search narrows the list while the team stays whole.
+    const search = findAll(tree, n => n.type === 'input' && n.props?.type === 'search')[0]
+    search.props.onChange({ target: { value: 'wri' } })
+    tree = draw()
+    assert.deepEqual(botRows(tree).map(titleOf), ['Writer'])
+    search.props.onChange({ target: { value: 'code' } })
+    tree = draw()
+    assert.deepEqual(botRows(tree).map(titleOf), ['Coder'])
+    search.props.onChange({ target: { value: 'zzz' } })
+    tree = draw()
+    assert.equal(botRows(tree).length, 0)
+    assert.equal(findAll(tree, n => n.props?.className === 'bt-set-hint' && textOf(n) === 'Nothing matches').length, 1)
+    search.props.onChange({ target: { value: '' } })
+    tree = draw()
+
+    // Rows keep opening a Bot's settings until Select Bots starts a selection.
+    rowOf(tree, 'Writer').props.onClick()
+    assert.deepEqual(opened, [['bots', 'writer']])
+
+    button(tree, 'Select Bots').props.onClick()
+    tree = draw()
+    assert.equal(button(tree, 'Done')?.props?.disabled, false)
+    assert.equal(rowOf(tree, 'Chief').props.disabled, true, 'a Main Bot cannot be picked for deletion')
+    assert.equal(rowOf(tree, 'Writer').props.disabled, false)
+    rowOf(tree, 'Writer').props.onClick()
+    tree = draw()
+    rowOf(tree, 'Coder').props.onClick()
+    tree = draw()
+    assert.deepEqual(botRows(tree).filter(row => row.props['aria-pressed'] === true).map(titleOf), ['Writer', 'Coder'])
+    assert.equal(rowOf(tree, 'Chief').props['aria-pressed'], false)
+
+    // The bar asks first; the dialog names the group that would lose its admin.
+    button(tree, 'Delete (2)').props.onClick()
+    tree = draw()
+    const dialog = findAll(tree, n => n.props?.role === 'dialog')[0]
+    assert.ok(dialog)
+    assert.match(textOf(dialog), /Delete 2 Bots\?/)
+    assert.match(textOf(dialog), /Docs will have no admin/)
+    button(dialog, 'Delete (2)').props.onClick()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    tree = draw()
+    assert.deepEqual(deleted, ['writer', 'coder'])
+    const summary = findAll(tree, n => n.props?.className === 'bt-set-row bt-bm-summary')[0]
+    assert.ok(summary)
+    assert.match(textOf(summary), /Deleted 2 of 2 Bots/)
+    harness.unmount()
+  })
+})
+
+test('Group chats delete a group together with its Bots but keep Main Bots', async () => {
+  const code = await loadBundle("export { GroupsPage } from './src/client/settings.js'")
+  await withGlobals(async () => {
+    const harness = makeStatefulReact()
+    const mod = { exports: {} }
+    new Function('module', 'exports', 'require', code)(mod, mod.exports, id => (
+      id === '@deepseek-ai/dsh-client-ui-primitives' ? primitivesStub : id === 'react-dom' ? { createPortal: el => el } : harness.React
+    ))
+    const { GroupsPage } = mod.exports
+    const bots = [
+      { id: 'chief', name: 'Chief', model: 'deepseek/deepseek-chat' },
+      { id: 'writer', name: 'Writer', model: 'deepseek/deepseek-chat' },
+      { id: 'coder', name: 'Coder', model: 'deepseek/deepseek-chat' },
+    ]
+    const rooms = [
+      { id: 'r1', name: 'Design', members: ['chief', 'writer'], admin: 'chief' },
+      { id: 'r2', name: 'Docs', members: ['writer', 'coder'], admin: 'writer' },
+    ]
+    const roster = {
+      ...baseRoster,
+      bots,
+      rooms,
+      roomsById: Object.fromEntries(rooms.map(room => [room.id, room])),
+      byId: Object.fromEntries(bots.map(bot => [bot.id, bot])),
+      mainBotIds: ['chief'],
+    }
+    const deleted = []
+    const removedRooms = []
+    const opened = []
+    const actions = {
+      openSettings: (page, id) => opened.push([page, id]),
+      deleteBot: (id) => { deleted.push(id); return Promise.resolve() },
+      deleteRoom: (id) => { removedRooms.push(id); return Promise.resolve() },
+    }
+    const draw = () => harness.render(harness.React.createElement(GroupsPage, { roster, actions, run: promise => promise }))
+    const rows = tree => findAll(tree, n => n.props?.className === 'bt-set-row bt-gp-row')
+    const rowOf = (tree, name) => rows(tree).find(row => textOf(row).includes(name))
+    const button = (tree, text) => findAll(tree, n => n.type === 'button' && textOf(n) === text)[0]
+
+    let tree = draw()
+    assert.deepEqual(rows(tree).map(row => textOf(findAll(row, n => n.props?.className === 'bt-row-title')[0])), ['Design', 'Docs'])
+
+    // The row still opens the group's settings.
+    findAll(rowOf(tree, 'Docs'), n => n.type === 'button' && n.props?.className === 'bt-gp-open')[0].props.onClick()
+    assert.deepEqual(opened, [['groups', 'r2']])
+
+    // Delete asks first, naming the Bots that go and keeping the Main Bot.
+    findAll(rowOf(tree, 'Design'), n => n.type === 'button' && n.props?.['aria-label'] === 'Delete group and its Bots')[0].props.onClick()
+    tree = draw()
+    const dialog = findAll(tree, n => n.props?.role === 'dialog')[0]
+    assert.ok(dialog)
+    assert.match(textOf(dialog), /Delete Design and its Bots\?/)
+    assert.match(textOf(dialog), /Writer/)
+    assert.match(textOf(dialog), /Kept: Chief/)
+    assert.match(textOf(dialog), /also leave these group chats: Docs/)
+
+    // Confirming deletes the non-Main members, then the group itself.
+    button(dialog, 'Delete (2)').props.onClick()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    tree = draw()
+    assert.deepEqual(deleted, ['writer'])
+    assert.deepEqual(removedRooms, ['r1'])
+    const summary = findAll(tree, n => n.props?.className === 'bt-set-row bt-bm-summary')[0]
+    assert.ok(summary)
+    assert.match(textOf(summary), /Deleted Design and 1 Bots/)
+    harness.unmount()
+  })
+})
+
 test('General Locations shows Data location from folders() fallback when dsBotApp is absent', async () => {
   const code = await loadBundle("export { SettingsDialog } from './src/client/settings.js'")
   await withGlobals(async () => {

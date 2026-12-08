@@ -2674,6 +2674,18 @@ var init_zh = __esm({
       "Session log upload": "会话日志上传",
       "Language": "语言",
       "All Bots · {count}": "全部 Bot · {count}",
+      "Search Bots": "搜索 Bot",
+      "Delete {count} Bots?": "删除 {count} 个 Bot？",
+      "Their chats are archived.": "它们的对话会归档。",
+      "Deleted {count} of {total} Bots.": "已删除 {count}/{total} 个 Bot。",
+      "Could not delete {name}: {error}": "无法删除 {name}：{error}",
+      "Delete group and its Bots": "删除群聊及其 Bot",
+      "Delete {name} and its Bots?": "删除 {name} 及其 Bot？",
+      "Its Bots are deleted too. Their chats are archived.": "群里的 Bot 也会一起删除，它们的对话会归档。",
+      "Kept: {names}": "保留：{names}",
+      "The Bots also leave these group chats: {names}": "这些 Bot 也会退出以下群聊：{names}",
+      "Deleted {name} and {count} Bots.": "已删除 {name} 和 {count} 个 Bot。",
+      "Could not delete the group {name}: {error}": "无法删除群聊 {name}：{error}",
       "Saved keys · {count}": "已保存密钥 · {count}",
       "Month": "月份",
       "Year": "年份",
@@ -6626,6 +6638,18 @@ var init_ja = __esm({
       "Session log upload": "セッションログのアップロード",
       "Language": "言語",
       "All Bots · {count}": "すべての Bot · {count}",
+      "Search Bots": "Bot を検索",
+      "Delete {count} Bots?": "{count} 件の Bot を削除しますか？",
+      "Their chats are archived.": "それぞれのチャットはアーカイブされます。",
+      "Deleted {count} of {total} Bots.": "{total} 件中 {count} 件の Bot を削除しました。",
+      "Could not delete {name}: {error}": "{name} を削除できませんでした: {error}",
+      "Delete group and its Bots": "グループとその Bot を削除",
+      "Delete {name} and its Bots?": "{name} とその Bot を削除しますか？",
+      "Its Bots are deleted too. Their chats are archived.": "グループ内の Bot も削除されます。それぞれのチャットはアーカイブされます。",
+      "Kept: {names}": "残す: {names}",
+      "The Bots also leave these group chats: {names}": "これらの Bot は次のグループからも外れます: {names}",
+      "Deleted {name} and {count} Bots.": "{name} と {count} 件の Bot を削除しました。",
+      "Could not delete the group {name}: {error}": "グループ {name} を削除できませんでした: {error}",
       "Saved keys · {count}": "保存済みのキー · {count}",
       "Month": "月",
       "Year": "年",
@@ -10911,6 +10935,18 @@ var init_ko = __esm({
       "Session log upload": "세션 로그 업로드",
       "Language": "언어",
       "All Bots · {count}": "모든 Bot · {count}",
+      "Search Bots": "Bot 검색",
+      "Delete {count} Bots?": "Bot {count}개를 삭제할까요?",
+      "Their chats are archived.": "각 Bot의 채팅은 보관됩니다.",
+      "Deleted {count} of {total} Bots.": "Bot {total}개 중 {count}개를 삭제했습니다.",
+      "Could not delete {name}: {error}": "{name}을(를) 삭제하지 못했습니다: {error}",
+      "Delete group and its Bots": "그룹과 해당 Bot 삭제",
+      "Delete {name} and its Bots?": "{name} 및 해당 Bot을 삭제할까요?",
+      "Its Bots are deleted too. Their chats are archived.": "그룹의 Bot도 삭제됩니다. 각 Bot의 채팅은 보관됩니다.",
+      "Kept: {names}": "유지: {names}",
+      "The Bots also leave these group chats: {names}": "이 Bot들은 다음 그룹에서도 나갑니다: {names}",
+      "Deleted {name} and {count} Bots.": "{name} 및 Bot {count}개를 삭제했습니다.",
+      "Could not delete the group {name}: {error}": "그룹 {name}을(를) 삭제하지 못했습니다: {error}",
       "Saved keys · {count}": "저장된 키 · {count}",
       "Month": "월",
       "Year": "연도",
@@ -15197,6 +15233,18 @@ var init_es = __esm({
       "Session log upload": "Carga de registros de sesión",
       "Language": "Idioma",
       "All Bots · {count}": "Todos los Bots · {count}",
+      "Search Bots": "Buscar Bots",
+      "Delete {count} Bots?": "¿Eliminar {count} Bots?",
+      "Their chats are archived.": "Sus chats se archivan.",
+      "Deleted {count} of {total} Bots.": "Se eliminaron {count} de {total} Bots.",
+      "Could not delete {name}: {error}": "No se pudo eliminar {name}: {error}",
+      "Delete group and its Bots": "Eliminar el grupo y sus Bots",
+      "Delete {name} and its Bots?": "¿Eliminar {name} y sus Bots?",
+      "Its Bots are deleted too. Their chats are archived.": "Sus Bots también se eliminan. Sus chats se archivan.",
+      "Kept: {names}": "Se conservan: {names}",
+      "The Bots also leave these group chats: {names}": "Los Bots también salen de estos grupos: {names}",
+      "Deleted {name} and {count} Bots.": "Se eliminaron {name} y {count} Bots.",
+      "Could not delete the group {name}: {error}": "No se pudo eliminar el grupo {name}: {error}",
       "Saved keys · {count}": "Claves guardadas · {count}",
       "Month": "Mes",
       "Year": "Año",
@@ -19439,6 +19487,18 @@ var init_fr = __esm({
       "Session log upload": "Envoi des journaux de session",
       "Language": "Langue",
       "All Bots · {count}": "Tous les Bots · {count}",
+      "Search Bots": "Rechercher des Bots",
+      "Delete {count} Bots?": "Supprimer {count} Bots ?",
+      "Their chats are archived.": "Leurs chats sont archivés.",
+      "Deleted {count} of {total} Bots.": "{count} Bots sur {total} supprimés.",
+      "Could not delete {name}: {error}": "Impossible de supprimer {name} : {error}",
+      "Delete group and its Bots": "Supprimer le groupe et ses Bots",
+      "Delete {name} and its Bots?": "Supprimer {name} et ses Bots ?",
+      "Its Bots are deleted too. Their chats are archived.": "Ses Bots sont aussi supprimés. Leurs chats sont archivés.",
+      "Kept: {names}": "Conservés : {names}",
+      "The Bots also leave these group chats: {names}": "Les Bots quittent aussi ces groupes : {names}",
+      "Deleted {name} and {count} Bots.": "{name} et {count} Bots supprimés.",
+      "Could not delete the group {name}: {error}": "Impossible de supprimer le groupe {name} : {error}",
       "Saved keys · {count}": "Clés enregistrées · {count}",
       "Month": "Mois",
       "Year": "Année",
@@ -23724,6 +23784,18 @@ var init_de = __esm({
       "Session log upload": "Upload von Sitzungsprotokollen",
       "Language": "Sprache",
       "All Bots · {count}": "Alle Bots · {count}",
+      "Search Bots": "Bots suchen",
+      "Delete {count} Bots?": "{count} Bots löschen?",
+      "Their chats are archived.": "Ihre Chats werden archiviert.",
+      "Deleted {count} of {total} Bots.": "{count} von {total} Bots gelöscht.",
+      "Could not delete {name}: {error}": "{name} konnte nicht gelöscht werden: {error}",
+      "Delete group and its Bots": "Gruppe und ihre Bots löschen",
+      "Delete {name} and its Bots?": "{name} und die zugehörigen Bots löschen?",
+      "Its Bots are deleted too. Their chats are archived.": "Die Bots der Gruppe werden ebenfalls gelöscht. Ihre Chats werden archiviert.",
+      "Kept: {names}": "Behalten: {names}",
+      "The Bots also leave these group chats: {names}": "Die Bots verlassen auch diese Gruppenchats: {names}",
+      "Deleted {name} and {count} Bots.": "{name} und {count} Bots gelöscht.",
+      "Could not delete the group {name}: {error}": "Die Gruppe {name} konnte nicht gelöscht werden: {error}",
       "Saved keys · {count}": "Gespeicherte Schlüssel · {count}",
       "Month": "Monat",
       "Year": "Jahr",
@@ -38185,6 +38257,10 @@ button.bt-set-row:hover .bt-chevron{transform:translateX(2px);color:var(--bt-ink
 .bt-set-bot{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
 .bt-set-bot-model{flex:0 1 auto;min-width:0;max-width:40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bt-set-bot .bt-tag{flex:0 1 auto;min-width:0}
+.bt-bot-head-actions{display:flex;align-items:center;gap:6px}
+.bt-bot-search{padding-top:10px;padding-bottom:10px}
+.bt-bot-confirm{display:flex;flex-direction:column;gap:8px;padding:0 16px 8px}
+.bt-bot-confirm p{margin:0}
 .bt-browser-note{margin:0;padding:12px 16px;color:var(--bt-ink-2);font-size:12px;line-height:18px}
 .bt-browser-grant{display:flex;align-items:center;gap:12px;padding:12px 16px}
 .bt-browser-grant+.bt-browser-grant{border-top:.5px solid var(--bt-line)}
@@ -66253,6 +66329,14 @@ var GROUP_SETTINGS_CSS = `
 .bt-gs-who:hover .bt-row-title{text-decoration:underline;text-underline-offset:2px}
 .bt-gs-add{gap:8px;color:var(--bt-ink-2)}
 .bt-gs-pick{gap:10px;animation:bt-rise .16s ease-out}
+.bt-gp-row{gap:8px;padding-right:10px;transition:background-color .14s ease}
+.bt-gp-row:hover{background:var(--bt-hover)}
+.bt-gp-open{flex:1;min-width:0;display:flex;align-items:center;gap:16px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:13px;line-height:18px;text-align:left;cursor:pointer}
+.bt-gp-open:hover .bt-chevron{transform:translateX(2px);color:var(--bt-ink-2)}
+.bt-gp-delete{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;color:var(--bt-ink-3)}
+.bt-gp-delete svg{width:14px;height:14px}
+@media (max-width:768px){.bt-gp-row{flex-direction:row;align-items:center}}
+@container (max-width:440px){.bt-gp-row{flex-direction:row;align-items:center}}
 .bt-bs-stack .bt-seg{align-self:stretch}
 .bt-gt{display:flex;flex-direction:column;gap:4px}
 .bt-gt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
@@ -77549,63 +77633,318 @@ function MainBotsSection({ roster, actions, run: run2 }) {
     ) : null
   );
 }
+async function settleAction(run2, make) {
+  let failure = null;
+  const task = Promise.resolve().then(make).catch((error) => {
+    failure = error ?? new Error("Unknown error");
+    throw failure;
+  });
+  try {
+    await run2(task);
+  } catch (error) {
+    if (failure === null) failure = error ?? new Error("Unknown error");
+  }
+  return failure;
+}
+var failureText3 = (failure) => failure?.message ?? String(failure);
 function BotsPage({ roster, actions, run: run2 }) {
   const readOnly = Boolean(roster?.readOnly);
+  const bots = roster.bots ?? [];
+  const [query, setQuery] = (0, import_react87.useState)("");
+  const [selecting, setSelecting] = (0, import_react87.useState)(false);
+  const [selected, setSelected] = (0, import_react87.useState)(() => /* @__PURE__ */ new Set());
+  const [pending, setPending] = (0, import_react87.useState)(null);
+  const [confirmOpen, setConfirmOpen] = (0, import_react87.useState)(false);
+  const [dialogShown, dialogLeaving] = useLinger(confirmOpen, 120);
+  const [busy, setBusy] = (0, import_react87.useState)(false);
+  const [results, setResults] = (0, import_react87.useState)(null);
+  const needle = query.trim().toLowerCase();
+  const shown = needle === "" ? bots : bots.filter((bot) => [bot.name, bot.role, bot.engine, modelLine(bot, roster)].some((value) => (value ?? "").toLowerCase().includes(needle)));
+  const canDelete = (bot) => !isMainOf(roster, bot.id);
+  const deletable = bots.filter(canDelete);
+  const selectedBots = bots.filter((bot) => selected.has(bot.id));
+  const toggle = (id) => {
+    if (busy || readOnly) return;
+    setSelected((previous) => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+  const startSelecting = () => {
+    if (busy || readOnly) return;
+    setSelected(/* @__PURE__ */ new Set());
+    setResults(null);
+    setSelecting(true);
+  };
+  const stopSelecting = () => {
+    if (busy) return;
+    setSelecting(false);
+    setSelected(/* @__PURE__ */ new Set());
+  };
+  const askDelete = () => {
+    const chosen = bots.filter((bot) => selected.has(bot.id) && canDelete(bot));
+    if (busy || chosen.length === 0) return;
+    setPending(chosen);
+    setConfirmOpen(true);
+  };
+  const closeConfirm = () => {
+    if (!busy) setConfirmOpen(false);
+  };
+  const deleteChosen = async () => {
+    const list = pending ?? [];
+    if (busy || list.length === 0) return;
+    setBusy(true);
+    let deleted = 0;
+    const failed = [];
+    for (const bot of list) {
+      const failure = await settleAction(run2, () => actions.deleteBot(bot.id));
+      if (failure === null) deleted += 1;
+      else failed.push({ id: bot.id, name: bot.name, message: failureText3(failure) });
+    }
+    setBusy(false);
+    setConfirmOpen(false);
+    setSelecting(false);
+    setSelected(/* @__PURE__ */ new Set());
+    setResults({ deleted, total: list.length, failed });
+  };
   const newBotBtn = (0, import_react87.createElement)("button", { type: "button", className: "bt-soft bt-soft-sm bt-with-icon", "data-tour": "new-bot", disabled: readOnly, onClick: () => actions.openSettings("bots", "new") }, (0, import_react87.createElement)(PlusIcon), t("New Bot"));
+  const selectBtn = readOnly ? null : (0, import_react87.createElement)("button", {
+    type: "button",
+    className: "bt-soft bt-soft-sm",
+    disabled: busy || !selecting && deletable.length === 0,
+    onClick: () => selecting ? stopSelecting() : startSelecting()
+  }, selecting ? t("Done") : t("Select Bots"));
+  const orphanRooms = pending === null ? [] : [...new Set((roster.rooms ?? []).filter((room2) => pending.some((bot) => bot.id === room2.admin) && room2.members?.includes(room2.admin)).map((room2) => room2.name))];
   return [
     (0, import_react87.createElement)(MainBotsSection, { key: "main", roster, actions, run: run2 }),
     (0, import_react87.createElement)(
       SettingSection,
-      { key: "bots", title: t("All Bots · {count}", { count: roster.bots.length }), action: newBotBtn, tour: "bot-list" },
-      roster.bots.map((bot) => (0, import_react87.createElement)(
-        "button",
-        { key: bot.id, type: "button", className: "bt-set-row", onClick: () => actions.openSettings("bots", bot.id) },
+      { key: "bots", title: t("All Bots · {count}", { count: bots.length }), action: (0, import_react87.createElement)("div", { className: "bt-bot-head-actions" }, selectBtn, newBotBtn), tour: "bot-list" },
+      (0, import_react87.createElement)(
+        "div",
+        { key: "search", className: "bt-set-row bt-bot-search" },
+        (0, import_react87.createElement)(
+          "div",
+          { className: "bt-set-copy" },
+          (0, import_react87.createElement)(SearchInput, { value: query, onChange: setQuery, placeholder: t("Search Bots"), label: t("Search Bots") })
+        )
+      ),
+      selecting ? (0, import_react87.createElement)(
+        "div",
+        { key: "bar", className: "bt-set-row bt-bm-bar", role: "group", "aria-label": t("Select Bots") },
         (0, import_react87.createElement)(
           "span",
-          { className: "bt-set-bot" },
-          (0, import_react87.createElement)(BotAvatar, { bot, size: 28, badge: false, live: false }),
-          (0, import_react87.createElement)("span", { className: "bt-row-title" }, bot.name),
-          bot.engine ? (0, import_react87.createElement)(AgentBadge, { engine: bot.engine }) : null,
-          bot.role ? (0, import_react87.createElement)("span", { className: "bt-tag" }, bot.role) : null,
-          isMainOf(roster, bot.id) ? (0, import_react87.createElement)("span", { className: "bt-tag" }, t("Main Bot")) : null,
-          bot.hidden && !isMainOf(roster, bot.id) ? (0, import_react87.createElement)("span", { className: "bt-tag" }, t("Hidden")) : null,
-          bot.private === true ? (0, import_react87.createElement)("span", { className: "bt-tag" }, t("Private")) : null,
-          bot.blocked !== void 0 ? (0, import_react87.createElement)("span", { className: "bt-tag", "data-tone": "warn" }, t("Needs fix")) : null
+          { className: "bt-set-copy" },
+          (0, import_react87.createElement)("span", null, t("{selected} of {total} selected", { selected: selectedBots.length, total: bots.length })),
+          deletable.length < bots.length ? (0, import_react87.createElement)("span", { className: "bt-set-hint" }, t("A Main Bot cannot be deleted; remove its Main Bot role first")) : null
         ),
-        (0, import_react87.createElement)("span", { className: "bt-set-hint bt-set-bot-model" }, modelLine(bot, roster)),
-        (0, import_react87.createElement)("span", { className: "bt-chevron" }, (0, import_react87.createElement)(ChevronRightIcon))
-      ))
+        (0, import_react87.createElement)(
+          "div",
+          { className: "bt-set-control bt-bm-actions" },
+          (0, import_react87.createElement)("button", {
+            type: "button",
+            className: "bt-soft bt-soft-sm",
+            disabled: busy || shown.filter(canDelete).length === 0,
+            onClick: () => setSelected((previous) => /* @__PURE__ */ new Set([...previous, ...shown.filter(canDelete).map((bot) => bot.id)]))
+          }, t("Select all")),
+          selectedBots.length > 0 ? (0, import_react87.createElement)("button", { type: "button", className: "bt-soft bt-soft-sm", disabled: busy, onClick: () => setSelected(/* @__PURE__ */ new Set()) }, t("Clear")) : null,
+          (0, import_react87.createElement)("button", {
+            type: "button",
+            className: "bt-soft bt-soft-sm bt-danger-btn",
+            disabled: busy || selectedBots.length === 0,
+            onClick: askDelete
+          }, busy ? `${t("Delete")}…` : `${t("Delete")} (${selectedBots.length})`)
+        )
+      ) : null,
+      results !== null ? (0, import_react87.createElement)(
+        "div",
+        { key: "results", className: "bt-set-row bt-bm-summary", role: "status" },
+        (0, import_react87.createElement)(
+          "span",
+          { className: "bt-set-copy" },
+          (0, import_react87.createElement)("span", null, t("Deleted {count} of {total} Bots.", { count: results.deleted, total: results.total })),
+          ...results.failed.map((entry) => (0, import_react87.createElement)("span", { key: entry.id, className: "bt-set-hint bt-danger" }, t("Could not delete {name}: {error}", { name: entry.name, error: entry.message })))
+        )
+      ) : null,
+      shown.length === 0 ? (0, import_react87.createElement)("div", { key: "empty", className: "bt-set-row" }, (0, import_react87.createElement)("span", { className: "bt-set-hint" }, t("Nothing matches"))) : shown.map((bot) => {
+        const main = isMainOf(roster, bot.id);
+        const picked = selected.has(bot.id);
+        return (0, import_react87.createElement)(
+          "button",
+          {
+            key: bot.id,
+            type: "button",
+            className: selecting ? "bt-set-row bt-bm-row" : "bt-set-row",
+            "data-selected": selecting && picked ? "" : void 0,
+            "data-local": selecting && main ? "" : void 0,
+            "aria-pressed": selecting ? picked : void 0,
+            disabled: selecting && (main || busy),
+            title: selecting && main ? t("A Main Bot cannot be deleted; remove its Main Bot role first") : void 0,
+            onClick: () => {
+              if (!selecting) actions.openSettings("bots", bot.id);
+              else if (!main) toggle(bot.id);
+            }
+          },
+          selecting ? (0, import_react87.createElement)(
+            "span",
+            { className: "bt-bm-check" },
+            (0, import_react87.createElement)("span", { className: "bt-bm-box", "data-on": picked ? "" : void 0, "aria-hidden": true }, picked ? (0, import_react87.createElement)(CheckIcon) : null)
+          ) : null,
+          (0, import_react87.createElement)(
+            "span",
+            { className: "bt-set-bot" },
+            (0, import_react87.createElement)(BotAvatar, { bot, size: 28, badge: false, live: false }),
+            (0, import_react87.createElement)("span", { className: "bt-row-title" }, bot.name),
+            bot.engine ? (0, import_react87.createElement)(AgentBadge, { engine: bot.engine }) : null,
+            bot.role ? (0, import_react87.createElement)("span", { className: "bt-tag" }, bot.role) : null,
+            isMainOf(roster, bot.id) ? (0, import_react87.createElement)("span", { className: "bt-tag" }, t("Main Bot")) : null,
+            bot.hidden && !isMainOf(roster, bot.id) ? (0, import_react87.createElement)("span", { className: "bt-tag" }, t("Hidden")) : null,
+            bot.private === true ? (0, import_react87.createElement)("span", { className: "bt-tag" }, t("Private")) : null,
+            bot.blocked !== void 0 ? (0, import_react87.createElement)("span", { className: "bt-tag", "data-tone": "warn" }, t("Needs fix")) : null
+          ),
+          (0, import_react87.createElement)("span", { className: "bt-set-hint bt-set-bot-model" }, modelLine(bot, roster)),
+          selecting ? null : (0, import_react87.createElement)("span", { className: "bt-chevron" }, (0, import_react87.createElement)(ChevronRightIcon))
+        );
+      })
     ),
-    (0, import_react87.createElement)(KeptPrivateSection, { key: "kept", roster, actions, run: run2, Section: SettingSection, Row: SettingRow })
+    (0, import_react87.createElement)(KeptPrivateSection, { key: "kept", roster, actions, run: run2, Section: SettingSection, Row: SettingRow }),
+    dialogShown && pending !== null ? (0, import_react87.createElement)(Dialog, {
+      key: "confirm",
+      open: true,
+      leaving: dialogLeaving,
+      size: "sm",
+      title: t("Delete {count} Bots?", { count: pending.length }),
+      onClose: closeConfirm,
+      footer: [
+        (0, import_react87.createElement)("button", { key: "cancel", type: "button", className: "bt-soft bt-soft-sm", disabled: busy, onClick: closeConfirm }, t("Cancel")),
+        (0, import_react87.createElement)("button", { key: "delete", type: "button", className: "bt-soft bt-soft-sm bt-danger-btn", disabled: busy, onClick: () => void deleteChosen() }, busy ? `${t("Delete")}…` : `${t("Delete")} (${pending.length})`)
+      ]
+    }, (0, import_react87.createElement)(
+      "div",
+      { className: "bt-bot-confirm" },
+      (0, import_react87.createElement)("p", null, t("Their chats are archived.")),
+      (0, import_react87.createElement)("p", { className: "bt-set-hint" }, pending.map((bot) => bot.name).join(" · ")),
+      orphanRooms.length > 0 ? (0, import_react87.createElement)("p", { className: "bt-set-hint bt-danger" }, t("{names} will have no admin.", { names: orphanRooms.join(", ") })) : null
+    )) : null
   ];
 }
 function GroupsPage({ roster, actions, run: run2 }) {
   const readOnly = Boolean(roster?.readOnly);
   const [creating, setCreating] = (0, import_react87.useState)(false);
+  const [pending, setPending] = (0, import_react87.useState)(null);
+  const [confirmOpen, setConfirmOpen] = (0, import_react87.useState)(false);
+  const [dialogShown, dialogLeaving] = useLinger(confirmOpen, 120);
+  const [busy, setBusy] = (0, import_react87.useState)(false);
+  const [results, setResults] = (0, import_react87.useState)(null);
+  const membersOf = (room2) => (room2.members ?? []).map((id) => roster.byId[id]).filter(Boolean);
+  const askDelete = (room2) => {
+    if (busy || readOnly) return;
+    const members = membersOf(room2);
+    setResults(null);
+    setPending({
+      room: room2,
+      victims: members.filter((bot) => !isMainOf(roster, bot.id)),
+      kept: members.filter((bot) => isMainOf(roster, bot.id))
+    });
+    setConfirmOpen(true);
+  };
+  const closeConfirm = () => {
+    if (!busy) setConfirmOpen(false);
+  };
+  const deleteGroup = async () => {
+    const job = pending;
+    if (busy || job === null) return;
+    setBusy(true);
+    let deleted = 0;
+    const failed = [];
+    for (const bot of job.victims) {
+      const failure = await settleAction(run2, () => actions.deleteBot(bot.id));
+      if (failure === null) deleted += 1;
+      else failed.push({ id: bot.id, name: bot.name, message: failureText3(failure) });
+    }
+    const roomFailure = await settleAction(run2, () => actions.deleteRoom(job.room.id));
+    setBusy(false);
+    setConfirmOpen(false);
+    setResults({
+      name: job.room.name,
+      total: job.victims.length,
+      deleted,
+      roomDeleted: roomFailure === null,
+      roomError: roomFailure === null ? "" : failureText3(roomFailure),
+      failed
+    });
+  };
   const newGroupBtn = creating ? null : (0, import_react87.createElement)("button", { type: "button", className: "bt-soft bt-soft-sm bt-with-icon", "data-tour": "new-group", disabled: readOnly || roster.bots.length < 2, title: roster.bots.length < 2 ? t("A group chat needs at least two Bots") : void 0, onClick: () => setCreating(true) }, (0, import_react87.createElement)(PlusIcon), t("Create group chat"));
+  const elsewhere = pending === null ? [] : [...new Set(pending.victims.flatMap((bot) => (roster.rooms ?? []).filter((room2) => room2.id !== pending.room.id && (room2.members ?? []).includes(bot.id)).map((room2) => room2.name)))];
+  const orphanRooms = pending === null ? [] : [...new Set((roster.rooms ?? []).filter((room2) => room2.id !== pending.room.id && pending.victims.some((bot) => room2.admin === bot.id)).map((room2) => room2.name))];
   return [
     creating ? (0, import_react87.createElement)(NewGroupForm, { key: "create", roster, actions, run: run2, onCancel: () => setCreating(false), onCreated: (room2) => actions.openSettings("groups", room2.id) }) : null,
     (0, import_react87.createElement)(
       SettingSection,
       { key: "groups", title: t("Group chats · {count}", { count: roster.rooms.length }), action: newGroupBtn, tour: "group-list" },
+      results !== null ? (0, import_react87.createElement)(
+        "div",
+        { key: "results", className: "bt-set-row bt-bm-summary", role: "status" },
+        (0, import_react87.createElement)(
+          "span",
+          { className: "bt-set-copy" },
+          (0, import_react87.createElement)("span", null, results.roomDeleted ? t("Deleted {name} and {count} Bots.", { name: results.name, count: results.deleted }) : t("Could not delete the group {name}: {error}", { name: results.name, error: results.roomError })),
+          !results.roomDeleted && results.total > 0 ? (0, import_react87.createElement)("span", { className: "bt-set-hint" }, t("Deleted {count} of {total} Bots.", { count: results.deleted, total: results.total })) : null,
+          ...results.failed.map((entry) => (0, import_react87.createElement)("span", { key: entry.id, className: "bt-set-hint bt-danger" }, t("Could not delete {name}: {error}", { name: entry.name, error: entry.message })))
+        )
+      ) : null,
       roster.rooms.length === 0 ? (0, import_react87.createElement)("div", { className: "bt-set-row" }, (0, import_react87.createElement)("span", { className: "bt-set-hint" }, t("No group chats yet."))) : roster.rooms.map((room2) => {
         const admin = roster.byId[room2.admin];
         return (0, import_react87.createElement)(
-          "button",
-          { key: room2.id, type: "button", className: "bt-set-row", onClick: () => actions.openSettings("groups", room2.id) },
+          "div",
+          { key: room2.id, className: "bt-set-row bt-gp-row" },
           (0, import_react87.createElement)(
-            "span",
-            { className: "bt-set-bot" },
-            (0, import_react87.createElement)(RoomAvatar, { room: room2, roster, size: 28 }),
-            (0, import_react87.createElement)("span", { className: "bt-row-title" }, room2.name),
-            (0, import_react87.createElement)("span", { className: "bt-tag" }, t("{count} members", { count: room2.members.length })),
-            admin ? (0, import_react87.createElement)("span", { className: "bt-tag bt-tag-admin" }, (0, import_react87.createElement)(AdminStar), admin.name) : null,
-            room2.hidden ? (0, import_react87.createElement)("span", { className: "bt-tag" }, t("Hidden")) : null
+            "button",
+            { type: "button", className: "bt-gp-open", onClick: () => actions.openSettings("groups", room2.id) },
+            (0, import_react87.createElement)(
+              "span",
+              { className: "bt-set-bot" },
+              (0, import_react87.createElement)(RoomAvatar, { room: room2, roster, size: 28 }),
+              (0, import_react87.createElement)("span", { className: "bt-row-title" }, room2.name),
+              (0, import_react87.createElement)("span", { className: "bt-tag" }, t("{count} members", { count: room2.members.length })),
+              admin ? (0, import_react87.createElement)("span", { className: "bt-tag bt-tag-admin" }, (0, import_react87.createElement)(AdminStar), admin.name) : null,
+              room2.hidden ? (0, import_react87.createElement)("span", { className: "bt-tag" }, t("Hidden")) : null
+            ),
+            (0, import_react87.createElement)("span", { className: "bt-chevron" }, (0, import_react87.createElement)(ChevronRightIcon))
           ),
-          (0, import_react87.createElement)("span", { className: "bt-chevron" }, (0, import_react87.createElement)(ChevronRightIcon))
+          (0, import_react87.createElement)("button", {
+            type: "button",
+            className: "bt-mini bt-gp-delete",
+            disabled: readOnly || busy,
+            "aria-label": t("Delete group and its Bots"),
+            title: t("Delete group and its Bots"),
+            onClick: () => askDelete(room2)
+          }, (0, import_react87.createElement)(TrashIcon))
         );
       })
-    )
+    ),
+    dialogShown && pending !== null ? (0, import_react87.createElement)(Dialog, {
+      key: "confirm",
+      open: true,
+      leaving: dialogLeaving,
+      size: "sm",
+      title: t("Delete {name} and its Bots?", { name: pending.room.name }),
+      onClose: closeConfirm,
+      footer: [
+        (0, import_react87.createElement)("button", { key: "cancel", type: "button", className: "bt-soft bt-soft-sm", disabled: busy, onClick: closeConfirm }, t("Cancel")),
+        (0, import_react87.createElement)("button", { key: "delete", type: "button", className: "bt-soft bt-soft-sm bt-danger-btn", disabled: busy, onClick: () => void deleteGroup() }, busy ? `${t("Delete")}…` : `${t("Delete")} (${pending.victims.length + 1})`)
+      ]
+    }, (0, import_react87.createElement)(
+      "div",
+      { className: "bt-bot-confirm" },
+      (0, import_react87.createElement)("p", null, t("Its Bots are deleted too. Their chats are archived.")),
+      pending.victims.length > 0 ? (0, import_react87.createElement)("p", { className: "bt-set-hint" }, pending.victims.map((bot) => bot.name).join(" · ")) : null,
+      pending.kept.length > 0 ? (0, import_react87.createElement)("p", { className: "bt-set-hint" }, t("Kept: {names}", { names: pending.kept.map((bot) => bot.name).join(", ") })) : null,
+      elsewhere.length > 0 ? (0, import_react87.createElement)("p", { className: "bt-set-hint bt-danger" }, t("The Bots also leave these group chats: {names}", { names: elsewhere.join(", ") })) : null,
+      orphanRooms.length > 0 ? (0, import_react87.createElement)("p", { className: "bt-set-hint bt-danger" }, t("{names} will have no admin.", { names: orphanRooms.join(", ") })) : null
+    )) : null
   ];
 }
 var PageBoundary = class extends import_react87.Component {

@@ -868,6 +868,10 @@ button.bt-set-row:hover .bt-chevron{transform:translateX(2px);color:var(--bt-ink
 .bt-set-bot{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
 .bt-set-bot-model{flex:0 1 auto;min-width:0;max-width:40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bt-set-bot .bt-tag{flex:0 1 auto;min-width:0}
+.bt-bot-head-actions{display:flex;align-items:center;gap:6px}
+.bt-bot-search{padding-top:10px;padding-bottom:10px}
+.bt-bot-confirm{display:flex;flex-direction:column;gap:8px;padding:0 16px 8px}
+.bt-bot-confirm p{margin:0}
 .bt-browser-note{margin:0;padding:12px 16px;color:var(--bt-ink-2);font-size:12px;line-height:18px}
 .bt-browser-grant{display:flex;align-items:center;gap:12px;padding:12px 16px}
 .bt-browser-grant+.bt-browser-grant{border-top:.5px solid var(--bt-line)}
