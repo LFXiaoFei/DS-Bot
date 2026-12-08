@@ -195,7 +195,7 @@ export function GroupSettingsForm({ room, roster, actions, run, onDeleted }) {
       onClose: closeDelete,
       footer: [
         h('button', { key: 'cancel', type: 'button', className: 'bt-soft bt-soft-sm', disabled: busy, onClick: closeDelete }, t('Cancel')),
-        h('button', { key: 'delete', type: 'button', className: 'bt-soft bt-soft-sm bt-danger-btn', disabled: busy, onClick: () => void remove() }, busy ? `${t('Delete')}…` : `${t('Delete')} (${victims.length + 1})`),
+        h('button', { key: 'delete', type: 'button', className: 'bt-soft bt-soft-sm bt-danger-btn', disabled: busy, onClick: () => void remove() }, busy ? `${t('Delete')}…` : t('Delete')),
       ],
     }, h('div', { className: 'bt-bot-confirm' },
       h('p', null, t('Its Bots are deleted too. Their chats are archived.')),

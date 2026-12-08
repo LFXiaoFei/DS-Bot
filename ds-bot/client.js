@@ -66300,7 +66300,7 @@ function GroupSettingsForm({ room: room2, roster, actions, run: run2, onDeleted 
       onClose: closeDelete,
       footer: [
         (0, import_react68.createElement)("button", { key: "cancel", type: "button", className: "bt-soft bt-soft-sm", disabled: busy, onClick: closeDelete }, t("Cancel")),
-        (0, import_react68.createElement)("button", { key: "delete", type: "button", className: "bt-soft bt-soft-sm bt-danger-btn", disabled: busy, onClick: () => void remove() }, busy ? `${t("Delete")}…` : `${t("Delete")} (${victims.length + 1})`)
+        (0, import_react68.createElement)("button", { key: "delete", type: "button", className: "bt-soft bt-soft-sm bt-danger-btn", disabled: busy, onClick: () => void remove() }, busy ? `${t("Delete")}…` : t("Delete"))
       ]
     }, (0, import_react68.createElement)(
       "div",
@@ -77987,7 +77987,7 @@ function GroupsPage({ roster, actions, run: run2 }) {
       onClose: closeConfirm,
       footer: [
         (0, import_react87.createElement)("button", { key: "cancel", type: "button", className: "bt-soft bt-soft-sm", disabled: busy, onClick: closeConfirm }, t("Cancel")),
-        (0, import_react87.createElement)("button", { key: "delete", type: "button", className: "bt-soft bt-soft-sm bt-danger-btn", disabled: busy, onClick: () => void deleteGroup() }, busy ? `${t("Delete")}…` : `${t("Delete")} (${pending.victims.length + 1})`)
+        (0, import_react87.createElement)("button", { key: "delete", type: "button", className: "bt-soft bt-soft-sm bt-danger-btn", disabled: busy, onClick: () => void deleteGroup() }, busy ? `${t("Delete")}…` : t("Delete"))
       ]
     }, (0, import_react87.createElement)(
       "div",

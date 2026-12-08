@@ -487,7 +487,7 @@ test('group settings delete the group with its Bots but keep Main Bots', async (
     assert.match(textOf(dialog), /Docs will have no admin/)
 
     // The Bots go before the group, and the form leaves after the group is gone.
-    button(dialog, 'Delete (2)').props.onClick()
+    button(dialog, 'Delete').props.onClick()
     await new Promise(resolve => setTimeout(resolve, 0))
     assert.deepEqual(calls, ['bot:writer', 'room:r1'])
     assert.equal(onDeleted.length, 1)
@@ -1675,7 +1675,7 @@ test('Group chats delete a group together with its Bots but keep Main Bots', asy
     assert.match(textOf(dialog), /also leave these group chats: Docs/)
 
     // Confirming deletes the non-Main members, then the group itself.
-    button(dialog, 'Delete (2)').props.onClick()
+    button(dialog, 'Delete').props.onClick()
     await new Promise(resolve => setTimeout(resolve, 0))
     tree = draw()
     assert.deepEqual(deleted, ['writer'])

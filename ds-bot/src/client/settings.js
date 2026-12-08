@@ -708,7 +708,7 @@ export function GroupsPage({ roster, actions, run }) {
       onClose: closeConfirm,
       footer: [
         h('button', { key: 'cancel', type: 'button', className: 'bt-soft bt-soft-sm', disabled: busy, onClick: closeConfirm }, t('Cancel')),
-        h('button', { key: 'delete', type: 'button', className: 'bt-soft bt-soft-sm bt-danger-btn', disabled: busy, onClick: () => void deleteGroup() }, busy ? `${t('Delete')}…` : `${t('Delete')} (${pending.victims.length + 1})`),
+        h('button', { key: 'delete', type: 'button', className: 'bt-soft bt-soft-sm bt-danger-btn', disabled: busy, onClick: () => void deleteGroup() }, busy ? `${t('Delete')}…` : t('Delete')),
       ],
     }, h('div', { className: 'bt-bot-confirm' },
       h('p', null, t('Its Bots are deleted too. Their chats are archived.')),
