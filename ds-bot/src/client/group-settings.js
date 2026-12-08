@@ -1,4 +1,4 @@
-import { createElement as h, useCallback, useEffect, useState } from 'react'
+import { createElement as h, useCallback, useState } from 'react'
 import { isMainOf } from './sources.js'
 import { PlusIcon, ChevronRightIcon, PencilIcon } from './icons.js'
 import { AdminStar, BotAvatar, BotMark, RoomAvatar } from './mark.js'
@@ -8,6 +8,8 @@ import { WorkingFolders } from './folder-menu.js'
 import { PermissionPicker } from './permission-picker.js'
 import { ChatBackgroundSection } from './appearance-page.js'
 import { t } from './i18n.js'
+import { failureText, settleAction } from './settle-action.js'
+import { Dialog } from './ui/dialog.js'
 import { ApprovalSettings } from './approval-settings.js'
 
 export const ROOM_MODES = [
@@ -65,31 +67,49 @@ export function GroupTodos({ room, actions }) {
 }
 
 // A group chat's settings as grouped cards: its name and notice, who answers, its
-// members and admin, its permissions, its sidebar place, and deleting it. The user may
-// change all of it; the host enforces what Bots may change.
+// members and admin, its permissions, its sidebar place, and deleting it with its Bots.
+// The user may change all of it; the host enforces what Bots may change.
 export function GroupSettingsForm({ room, roster, actions, run, onDeleted }) {
   const readOnly = Boolean(roster?.readOnly)
   const [editing, setEditing] = useState(false)
   const [editorShown, editorLeaving] = useLinger(editing && !readOnly, 120)
   const closeEditor = useCallback(() => setEditing(false), [])
   const [adding, setAdding] = useState(false)
-  const [confirming, setConfirming] = useState(false)
-  useEffect(() => {
-    if (!confirming) return undefined
-    const timer = setTimeout(() => setConfirming(false), 4000)
-    return () => clearTimeout(timer)
-  }, [confirming])
+  const [deleting, setDeleting] = useState(false)
+  const [dialogShown, dialogLeaving] = useLinger(deleting, 120)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState([])
   const members = room.members.map(id => roster.byId[id]).filter(Boolean)
   const outside = roster.bots.filter(bot => !room.members.includes(bot.id))
   const admin = roster.byId[room.admin]
   const mode = shownMode(room, roster)
   const modeHint = ROOM_MODES.find(([id]) => id === mode)?.[2] ?? ''
+  // The host refuses to delete a Main Bot, so it stays even when the group goes.
+  const victims = members.filter(member => !isMainOf(roster, member.id))
+  const kept = members.filter(member => isMainOf(roster, member.id))
+  const elsewhere = [...new Set(victims.flatMap(bot => (roster.rooms ?? [])
+    .filter(other => other.id !== room.id && (other.members ?? []).includes(bot.id))
+    .map(other => other.name)))]
+  const orphanRooms = [...new Set((roster.rooms ?? [])
+    .filter(other => other.id !== room.id && victims.some(bot => other.admin === bot.id))
+    .map(other => other.name))]
   const update = patch => (readOnly ? undefined : run(actions.updateRoom(room.id, patch)))
   const openBot = (id) => { actions.closeSettings(); actions.openSession(id) }
-  const remove = () => {
-    if (readOnly) return
-    if (!confirming) { setConfirming(true); return }
-    void Promise.resolve(run(actions.deleteRoom(room.id))).then((done) => { if (done) onDeleted?.() })
+  const closeDelete = () => { if (!busy) setDeleting(false) }
+  const remove = async () => {
+    if (readOnly || busy) return
+    setBusy(true)
+    const failures = []
+    // Bots go first: if one cannot be deleted the group stays, so the user can retry.
+    for (const bot of victims) {
+      const failure = await settleAction(run, () => actions.deleteBot(bot.id))
+      if (failure !== null) failures.push({ id: bot.id, name: bot.name, message: failureText(failure) })
+    }
+    const roomFailure = await settleAction(run, () => actions.deleteRoom(room.id))
+    setBusy(false)
+    setDeleting(false)
+    if (roomFailure === null) { onDeleted?.(); return }
+    setFailed([...failures, { id: room.id, name: room.name, message: failureText(roomFailure) }])
   }
   return h('div', { className: 'bt-bs' },
     h('div', { className: 'bt-bs-hero' },
@@ -159,11 +179,30 @@ export function GroupSettingsForm({ room, roster, actions, run, onDeleted }) {
       h(SwitchRow, { label: t('Pin'), hint: t('Kept above the other chats.'), on: room.pinned === true, disabled: readOnly, onChange: pinned => run(actions.setFlags(room.id, { pinned })) }),
       h(SwitchRow, { label: t('Hide from sidebar'), hint: t('Search still finds it.'), on: room.hidden === true, disabled: readOnly, onChange: hidden => run(actions.setFlags(room.id, { hidden })) })),
     h(Card, { title: t('Manage') },
-      h('button', { type: 'button', className: 'bt-set-row bt-bs-row bt-bs-danger', disabled: readOnly, 'data-confirm': confirming || undefined, onClick: remove },
+      h('button', { type: 'button', className: 'bt-set-row bt-bs-row bt-bs-danger', disabled: readOnly || busy, onClick: () => { if (!readOnly && !busy) { setFailed([]); setDeleting(true) } } },
         h('span', { className: 'bt-set-copy' },
-          h('span', { className: 'bt-bs-label' }, confirming ? t('Delete {name}?', { name: room.name }) : t('Delete group')),
-          h('span', { className: 'bt-set-hint' }, confirming ? t('Click again to delete. Its history is archived.') : t('Removes the group chat. Its members stay on the team.'))),
-        h('span', { className: 'bt-chevron' }, h(ChevronRightIcon)))))
+          h('span', { className: 'bt-bs-label' }, t('Delete group and its Bots')),
+          h('span', { className: 'bt-set-hint' }, t('Removes the group chat and its Bots. Main Bots stay on the team.'))),
+        h('span', { className: 'bt-chevron' }, h(ChevronRightIcon))),
+      failed.length > 0 ? h('div', { className: 'bt-set-row bt-gs-failed', role: 'alert' },
+        h('span', { className: 'bt-set-copy' },
+          ...failed.map(entry => h('span', { key: entry.id, className: 'bt-set-hint bt-danger' }, t('Could not delete {name}: {error}', { name: entry.name, error: entry.message }))))) : null),
+    dialogShown ? h(Dialog, {
+      open: true,
+      leaving: dialogLeaving,
+      size: 'sm',
+      title: t('Delete {name} and its Bots?', { name: room.name }),
+      onClose: closeDelete,
+      footer: [
+        h('button', { key: 'cancel', type: 'button', className: 'bt-soft bt-soft-sm', disabled: busy, onClick: closeDelete }, t('Cancel')),
+        h('button', { key: 'delete', type: 'button', className: 'bt-soft bt-soft-sm bt-danger-btn', disabled: busy, onClick: () => void remove() }, busy ? `${t('Delete')}…` : `${t('Delete')} (${victims.length + 1})`),
+      ],
+    }, h('div', { className: 'bt-bot-confirm' },
+      h('p', null, t('Its Bots are deleted too. Their chats are archived.')),
+      victims.length > 0 ? h('p', { className: 'bt-set-hint' }, victims.map(bot => bot.name).join(' · ')) : null,
+      kept.length > 0 ? h('p', { className: 'bt-set-hint' }, t('Kept: {names}', { names: kept.map(bot => bot.name).join(', ') })) : null,
+      elsewhere.length > 0 ? h('p', { className: 'bt-set-hint bt-danger' }, t('The Bots also leave these group chats: {names}', { names: elsewhere.join(', ') })) : null,
+      orphanRooms.length > 0 ? h('p', { className: 'bt-set-hint bt-danger' }, t('{names} will have no admin.', { names: orphanRooms.join(', ') })) : null)) : null)
 }
 
 // A new group chat from Settings: its admin first, then the other members, then a name

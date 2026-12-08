@@ -2686,6 +2686,7 @@ var init_zh = __esm({
       "The Bots also leave these group chats: {names}": "这些 Bot 也会退出以下群聊：{names}",
       "Deleted {name} and {count} Bots.": "已删除 {name} 和 {count} 个 Bot。",
       "Could not delete the group {name}: {error}": "无法删除群聊 {name}：{error}",
+      "Removes the group chat and its Bots. Main Bots stay on the team.": "删除群聊及其中的 Bot。Main Bot 会保留在团队里。",
       "Saved keys · {count}": "已保存密钥 · {count}",
       "Month": "月份",
       "Year": "年份",
@@ -6650,6 +6651,7 @@ var init_ja = __esm({
       "The Bots also leave these group chats: {names}": "これらの Bot は次のグループからも外れます: {names}",
       "Deleted {name} and {count} Bots.": "{name} と {count} 件の Bot を削除しました。",
       "Could not delete the group {name}: {error}": "グループ {name} を削除できませんでした: {error}",
+      "Removes the group chat and its Bots. Main Bots stay on the team.": "グループとその Bot を削除します。Main Bot はチームに残ります。",
       "Saved keys · {count}": "保存済みのキー · {count}",
       "Month": "月",
       "Year": "年",
@@ -10947,6 +10949,7 @@ var init_ko = __esm({
       "The Bots also leave these group chats: {names}": "이 Bot들은 다음 그룹에서도 나갑니다: {names}",
       "Deleted {name} and {count} Bots.": "{name} 및 Bot {count}개를 삭제했습니다.",
       "Could not delete the group {name}: {error}": "그룹 {name}을(를) 삭제하지 못했습니다: {error}",
+      "Removes the group chat and its Bots. Main Bots stay on the team.": "그룹과 해당 Bot을 삭제합니다. Main Bot은 팀에 남습니다.",
       "Saved keys · {count}": "저장된 키 · {count}",
       "Month": "월",
       "Year": "연도",
@@ -15245,6 +15248,7 @@ var init_es = __esm({
       "The Bots also leave these group chats: {names}": "Los Bots también salen de estos grupos: {names}",
       "Deleted {name} and {count} Bots.": "Se eliminaron {name} y {count} Bots.",
       "Could not delete the group {name}: {error}": "No se pudo eliminar el grupo {name}: {error}",
+      "Removes the group chat and its Bots. Main Bots stay on the team.": "Elimina el grupo y sus Bots. Los Main Bots permanecen en el equipo.",
       "Saved keys · {count}": "Claves guardadas · {count}",
       "Month": "Mes",
       "Year": "Año",
@@ -19499,6 +19503,7 @@ var init_fr = __esm({
       "The Bots also leave these group chats: {names}": "Les Bots quittent aussi ces groupes : {names}",
       "Deleted {name} and {count} Bots.": "{name} et {count} Bots supprimés.",
       "Could not delete the group {name}: {error}": "Impossible de supprimer le groupe {name} : {error}",
+      "Removes the group chat and its Bots. Main Bots stay on the team.": "Supprime le groupe et ses Bots. Les Main Bots restent dans l’équipe.",
       "Saved keys · {count}": "Clés enregistrées · {count}",
       "Month": "Mois",
       "Year": "Année",
@@ -23796,6 +23801,7 @@ var init_de = __esm({
       "The Bots also leave these group chats: {names}": "Die Bots verlassen auch diese Gruppenchats: {names}",
       "Deleted {name} and {count} Bots.": "{name} und {count} Bots gelöscht.",
       "Could not delete the group {name}: {error}": "Die Gruppe {name} konnte nicht gelöscht werden: {error}",
+      "Removes the group chat and its Bots. Main Bots stay on the team.": "Entfernt den Gruppenchat und seine Bots. Main Bots bleiben im Team.",
       "Saved keys · {count}": "Gespeicherte Schlüssel · {count}",
       "Month": "Monat",
       "Year": "Jahr",
@@ -62079,6 +62085,22 @@ function SettingsTour({ tour, currentPage, dialogRef, hasProviders, onNavigate, 
   );
 }
 
+// src/client/settle-action.js
+async function settleAction(run2, make) {
+  let failure = null;
+  const task = Promise.resolve().then(make).catch((error) => {
+    failure = error ?? new Error("Unknown error");
+    throw failure;
+  });
+  try {
+    await run2(task);
+  } catch (error) {
+    if (failure === null) failure = error ?? new Error("Unknown error");
+  }
+  return failure;
+}
+var failureText3 = (failure) => failure?.message ?? String(failure);
+
 // src/client/settings-preferences.js
 var import_react59 = require("react");
 var import_react_dom13 = require("react-dom");
@@ -66080,31 +66102,43 @@ function GroupSettingsForm({ room: room2, roster, actions, run: run2, onDeleted 
   const [editorShown, editorLeaving] = useLinger(editing && !readOnly, 120);
   const closeEditor = (0, import_react68.useCallback)(() => setEditing(false), []);
   const [adding, setAdding] = (0, import_react68.useState)(false);
-  const [confirming, setConfirming] = (0, import_react68.useState)(false);
-  (0, import_react68.useEffect)(() => {
-    if (!confirming) return void 0;
-    const timer3 = setTimeout(() => setConfirming(false), 4e3);
-    return () => clearTimeout(timer3);
-  }, [confirming]);
+  const [deleting, setDeleting] = (0, import_react68.useState)(false);
+  const [dialogShown, dialogLeaving] = useLinger(deleting, 120);
+  const [busy, setBusy] = (0, import_react68.useState)(false);
+  const [failed, setFailed] = (0, import_react68.useState)([]);
   const members = room2.members.map((id) => roster.byId[id]).filter(Boolean);
   const outside = roster.bots.filter((bot) => !room2.members.includes(bot.id));
   const admin = roster.byId[room2.admin];
   const mode = shownMode(room2, roster);
   const modeHint = ROOM_MODES.find(([id]) => id === mode)?.[2] ?? "";
+  const victims = members.filter((member) => !isMainOf(roster, member.id));
+  const kept = members.filter((member) => isMainOf(roster, member.id));
+  const elsewhere = [...new Set(victims.flatMap((bot) => (roster.rooms ?? []).filter((other) => other.id !== room2.id && (other.members ?? []).includes(bot.id)).map((other) => other.name)))];
+  const orphanRooms = [...new Set((roster.rooms ?? []).filter((other) => other.id !== room2.id && victims.some((bot) => other.admin === bot.id)).map((other) => other.name))];
   const update = (patch) => readOnly ? void 0 : run2(actions.updateRoom(room2.id, patch));
   const openBot = (id) => {
     actions.closeSettings();
     actions.openSession(id);
   };
-  const remove = () => {
-    if (readOnly) return;
-    if (!confirming) {
-      setConfirming(true);
+  const closeDelete = () => {
+    if (!busy) setDeleting(false);
+  };
+  const remove = async () => {
+    if (readOnly || busy) return;
+    setBusy(true);
+    const failures = [];
+    for (const bot of victims) {
+      const failure = await settleAction(run2, () => actions.deleteBot(bot.id));
+      if (failure !== null) failures.push({ id: bot.id, name: bot.name, message: failureText3(failure) });
+    }
+    const roomFailure = await settleAction(run2, () => actions.deleteRoom(room2.id));
+    setBusy(false);
+    setDeleting(false);
+    if (roomFailure === null) {
+      onDeleted?.();
       return;
     }
-    void Promise.resolve(run2(actions.deleteRoom(room2.id))).then((done) => {
-      if (done) onDeleted?.();
-    });
+    setFailed([...failures, { id: room2.id, name: room2.name, message: failureText3(roomFailure) }]);
   };
   return (0, import_react68.createElement)(
     "div",
@@ -66234,16 +66268,49 @@ function GroupSettingsForm({ room: room2, roster, actions, run: run2, onDeleted 
       { title: t("Manage") },
       (0, import_react68.createElement)(
         "button",
-        { type: "button", className: "bt-set-row bt-bs-row bt-bs-danger", disabled: readOnly, "data-confirm": confirming || void 0, onClick: remove },
+        { type: "button", className: "bt-set-row bt-bs-row bt-bs-danger", disabled: readOnly || busy, onClick: () => {
+          if (!readOnly && !busy) {
+            setFailed([]);
+            setDeleting(true);
+          }
+        } },
         (0, import_react68.createElement)(
           "span",
           { className: "bt-set-copy" },
-          (0, import_react68.createElement)("span", { className: "bt-bs-label" }, confirming ? t("Delete {name}?", { name: room2.name }) : t("Delete group")),
-          (0, import_react68.createElement)("span", { className: "bt-set-hint" }, confirming ? t("Click again to delete. Its history is archived.") : t("Removes the group chat. Its members stay on the team."))
+          (0, import_react68.createElement)("span", { className: "bt-bs-label" }, t("Delete group and its Bots")),
+          (0, import_react68.createElement)("span", { className: "bt-set-hint" }, t("Removes the group chat and its Bots. Main Bots stay on the team."))
         ),
         (0, import_react68.createElement)("span", { className: "bt-chevron" }, (0, import_react68.createElement)(ChevronRightIcon))
-      )
-    )
+      ),
+      failed.length > 0 ? (0, import_react68.createElement)(
+        "div",
+        { className: "bt-set-row bt-gs-failed", role: "alert" },
+        (0, import_react68.createElement)(
+          "span",
+          { className: "bt-set-copy" },
+          ...failed.map((entry) => (0, import_react68.createElement)("span", { key: entry.id, className: "bt-set-hint bt-danger" }, t("Could not delete {name}: {error}", { name: entry.name, error: entry.message })))
+        )
+      ) : null
+    ),
+    dialogShown ? (0, import_react68.createElement)(Dialog, {
+      open: true,
+      leaving: dialogLeaving,
+      size: "sm",
+      title: t("Delete {name} and its Bots?", { name: room2.name }),
+      onClose: closeDelete,
+      footer: [
+        (0, import_react68.createElement)("button", { key: "cancel", type: "button", className: "bt-soft bt-soft-sm", disabled: busy, onClick: closeDelete }, t("Cancel")),
+        (0, import_react68.createElement)("button", { key: "delete", type: "button", className: "bt-soft bt-soft-sm bt-danger-btn", disabled: busy, onClick: () => void remove() }, busy ? `${t("Delete")}…` : `${t("Delete")} (${victims.length + 1})`)
+      ]
+    }, (0, import_react68.createElement)(
+      "div",
+      { className: "bt-bot-confirm" },
+      (0, import_react68.createElement)("p", null, t("Its Bots are deleted too. Their chats are archived.")),
+      victims.length > 0 ? (0, import_react68.createElement)("p", { className: "bt-set-hint" }, victims.map((bot) => bot.name).join(" · ")) : null,
+      kept.length > 0 ? (0, import_react68.createElement)("p", { className: "bt-set-hint" }, t("Kept: {names}", { names: kept.map((bot) => bot.name).join(", ") })) : null,
+      elsewhere.length > 0 ? (0, import_react68.createElement)("p", { className: "bt-set-hint bt-danger" }, t("The Bots also leave these group chats: {names}", { names: elsewhere.join(", ") })) : null,
+      orphanRooms.length > 0 ? (0, import_react68.createElement)("p", { className: "bt-set-hint bt-danger" }, t("{names} will have no admin.", { names: orphanRooms.join(", ") })) : null
+    )) : null
   );
 }
 function NewGroupForm({ roster, actions, run: run2, onCreated, onCancel }) {
@@ -77633,20 +77700,6 @@ function MainBotsSection({ roster, actions, run: run2 }) {
     ) : null
   );
 }
-async function settleAction(run2, make) {
-  let failure = null;
-  const task = Promise.resolve().then(make).catch((error) => {
-    failure = error ?? new Error("Unknown error");
-    throw failure;
-  });
-  try {
-    await run2(task);
-  } catch (error) {
-    if (failure === null) failure = error ?? new Error("Unknown error");
-  }
-  return failure;
-}
-var failureText3 = (failure) => failure?.message ?? String(failure);
 function BotsPage({ roster, actions, run: run2 }) {
   const readOnly = Boolean(roster?.readOnly);
   const bots = roster.bots ?? [];

@@ -20,6 +20,7 @@ import { isLocalRoute } from './agent-routes.js'
 import { noteClientError } from './diagnostics.js'
 import { requestWindowReload } from './reload-action.js'
 import { t } from './i18n.js'
+import { failureText, settleAction } from './settle-action.js'
 import { runningEnterMode } from './enter-key.js'
 import { PREFERENCE_ITEMS, SettingsPreferences } from './settings-preferences.js'
 import { isShortcutRecording } from './shortcuts-model.js'
@@ -461,24 +462,6 @@ function MainBotsSection({ roster, actions, run }) {
         onChange: id => { if (!readOnly && id && id !== first?.id) void run(actions.setMain(id, true, { primary: true })) },
       })) : null)
 }
-
-// The settings `run` reports a failed action on the error line and resolves false, so a
-// batch that only awaited it could not tell which Bot failed. This keeps the failure.
-async function settleAction(run, make) {
-  let failure = null
-  const task = Promise.resolve().then(make).catch((error) => {
-    failure = error ?? new Error('Unknown error')
-    throw failure
-  })
-  try {
-    await run(task)
-  } catch (error) {
-    if (failure === null) failure = error ?? new Error('Unknown error')
-  }
-  return failure
-}
-
-const failureText = failure => failure?.message ?? String(failure)
 
 // The All Bots list with a search field, and a selection mode that deletes several Bots
 // at once. Main Bots stay listed but cannot be picked: the host refuses to delete them.

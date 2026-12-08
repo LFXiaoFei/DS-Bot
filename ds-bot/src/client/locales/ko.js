@@ -2838,6 +2838,7 @@ export const KO = {
   "The Bots also leave these group chats: {names}": "이 Bot들은 다음 그룹에서도 나갑니다: {names}",
   "Deleted {name} and {count} Bots.": "{name} 및 Bot {count}개를 삭제했습니다.",
   "Could not delete the group {name}: {error}": "그룹 {name}을(를) 삭제하지 못했습니다: {error}",
+  "Removes the group chat and its Bots. Main Bots stay on the team.": "그룹과 해당 Bot을 삭제합니다. Main Bot은 팀에 남습니다.",
   "Saved keys · {count}": "저장된 키 · {count}",
   "Month": "월",
   "Year": "연도",

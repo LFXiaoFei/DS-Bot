@@ -2804,6 +2804,7 @@ export const JA = {
   "The Bots also leave these group chats: {names}": "これらの Bot は次のグループからも外れます: {names}",
   "Deleted {name} and {count} Bots.": "{name} と {count} 件の Bot を削除しました。",
   "Could not delete the group {name}: {error}": "グループ {name} を削除できませんでした: {error}",
+  "Removes the group chat and its Bots. Main Bots stay on the team.": "グループとその Bot を削除します。Main Bot はチームに残ります。",
   "Saved keys · {count}": "保存済みのキー · {count}",
   "Month": "月",
   "Year": "年",

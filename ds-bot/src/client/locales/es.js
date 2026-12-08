@@ -2838,6 +2838,7 @@ export const ES = {
   "The Bots also leave these group chats: {names}": "Los Bots también salen de estos grupos: {names}",
   "Deleted {name} and {count} Bots.": "Se eliminaron {name} y {count} Bots.",
   "Could not delete the group {name}: {error}": "No se pudo eliminar el grupo {name}: {error}",
+  "Removes the group chat and its Bots. Main Bots stay on the team.": "Elimina el grupo y sus Bots. Los Main Bots permanecen en el equipo.",
   "Saved keys · {count}": "Claves guardadas · {count}",
   "Month": "Mes",
   "Year": "Año",

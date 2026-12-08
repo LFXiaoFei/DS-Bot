@@ -439,6 +439,62 @@ test('group settings distinguish user mentions from admin assignments', async ()
   })
 })
 
+test('group settings delete the group with its Bots but keep Main Bots', async () => {
+  const code = await loadBundle("export { GroupSettingsForm } from './src/client/group-settings.js'")
+  await withGlobals(async () => {
+    const harness = makeStatefulReact()
+    const mod = { exports: {} }
+    new Function('module', 'exports', 'require', code)(mod, mod.exports, id => (
+      id === '@deepseek-ai/dsh-client-ui-primitives' ? primitivesStub : id === 'react-dom' ? { createPortal: el => el } : harness.React
+    ))
+    const { GroupSettingsForm } = mod.exports
+    const bots = [
+      { id: 'chief', name: 'Chief', model: 'deepseek/deepseek-chat' },
+      { id: 'writer', name: 'Writer', model: 'deepseek/deepseek-chat' },
+      { id: 'coder', name: 'Coder', model: 'deepseek/deepseek-chat' },
+    ]
+    const rooms = [
+      { id: 'r1', name: 'Design', members: ['chief', 'writer'], admin: 'chief' },
+      { id: 'r2', name: 'Docs', members: ['writer', 'coder'], admin: 'writer' },
+    ]
+    const roster = {
+      ...baseRoster,
+      bots,
+      rooms,
+      roomsById: Object.fromEntries(rooms.map(room => [room.id, room])),
+      byId: Object.fromEntries(bots.map(bot => [bot.id, bot])),
+      mainBotIds: ['chief'],
+    }
+    const calls = []
+    const onDeleted = []
+    const actions = {
+      deleteBot: (id) => { calls.push(`bot:${id}`); return Promise.resolve() },
+      deleteRoom: (id) => { calls.push(`room:${id}`); return Promise.resolve() },
+    }
+    const draw = () => harness.render(harness.React.createElement(GroupSettingsForm, { room: rooms[0], roster, actions, run: promise => promise, onDeleted: () => onDeleted.push(true) }))
+    const button = (tree, text) => findAll(tree, n => n.type === 'button' && textOf(n) === text)[0]
+
+    // Manage asks first, naming the Bots that go and the Main Bot that stays.
+    let tree = draw()
+    findAll(tree, n => n.type === 'button' && textOf(n).includes('Delete group and its Bots'))[0].props.onClick()
+    tree = draw()
+    const dialog = findAll(tree, n => n.props?.role === 'dialog')[0]
+    assert.ok(dialog)
+    assert.match(textOf(dialog), /Delete Design and its Bots\?/)
+    assert.match(textOf(dialog), /Writer/)
+    assert.match(textOf(dialog), /Kept: Chief/)
+    assert.match(textOf(dialog), /also leave these group chats: Docs/)
+    assert.match(textOf(dialog), /Docs will have no admin/)
+
+    // The Bots go before the group, and the form leaves after the group is gone.
+    button(dialog, 'Delete (2)').props.onClick()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    assert.deepEqual(calls, ['bot:writer', 'room:r1'])
+    assert.equal(onDeleted.length, 1)
+    harness.unmount()
+  })
+})
+
 test('SettingsDialog opens on Overview, lists 10 nav groups, and switches discrete domain tabs for every legacy deep link', async () => {
   const code = await loadBundle("export { SettingsDialog } from './src/client/settings.js'")
   await withGlobals(async () => {

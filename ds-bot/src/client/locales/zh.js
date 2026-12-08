@@ -2631,6 +2631,7 @@ export const ZH = {
   "The Bots also leave these group chats: {names}": "这些 Bot 也会退出以下群聊：{names}",
   "Deleted {name} and {count} Bots.": "已删除 {name} 和 {count} 个 Bot。",
   "Could not delete the group {name}: {error}": "无法删除群聊 {name}：{error}",
+  "Removes the group chat and its Bots. Main Bots stay on the team.": "删除群聊及其中的 Bot。Main Bot 会保留在团队里。",
   "Saved keys · {count}": "已保存密钥 · {count}",
   "Month": "月份",
   "Year": "年份",

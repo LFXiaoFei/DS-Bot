@@ -2804,6 +2804,7 @@ export const FR = {
   "The Bots also leave these group chats: {names}": "Les Bots quittent aussi ces groupes : {names}",
   "Deleted {name} and {count} Bots.": "{name} et {count} Bots supprimés.",
   "Could not delete the group {name}: {error}": "Impossible de supprimer le groupe {name} : {error}",
+  "Removes the group chat and its Bots. Main Bots stay on the team.": "Supprime le groupe et ses Bots. Les Main Bots restent dans l’équipe.",
   "Saved keys · {count}": "Clés enregistrées · {count}",
   "Month": "Mois",
   "Year": "Année",
