@@ -1,121 +1,127 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+本文件为 Claude Code 在此代码仓库中工作时提供指引。
 
-## This checkout is a fork
+## 语言
 
-- `origin` → `https://github.com/LFXiaoFei/DS-Bot.git` — push commits and branches here.
-- `upstream` → `https://github.com/Fei-Craft/DS-Bot.git` — read-only source of updates; never push to it.
+一律使用简体中文回复用户，除非用户使用其他语言或明确要求其他语言。代码、标识符、注释、提交信息与仓库文档保持英文，以便与上游保持一致。
 
-`main` tracks `origin/main`. To take new upstream work:
+## 本检出是 fork
+
+- `origin` → `https://github.com/LFXiaoFei/DS-Bot.git` — 提交和分支推送到这里。
+- `upstream` → `https://github.com/Fei-Craft/DS-Bot.git` — 只读的上游更新来源；绝不推送到这里。
+
+`main` 跟踪 `origin/main`。获取上游新代码：
 
 ```sh
 git fetch upstream
-git merge upstream/main   # released code; upstream/dev holds unreleased integration work
+git merge upstream/main   # 已发布的代码；upstream/dev 是尚未发布的集成分支
 ```
 
-The branch, pull-request, review and label conventions in `AGENTS.md` and `CONTRIBUTING.md` describe the upstream project. Follow them when work is meant for upstream; in this fork, commit and push to `origin` instead.
+`ds-bot/client.js` 是生成文件，发生冲突时：先取上游版本，再用合并后的源码执行 `npm run build` 重新生成；绝不要手工合并或编辑它。合并后如果 lockfile 有变化，在 `ds-bot/` 执行 `npm ci`，`app/` 的 lockfile 有变化时也在 `app/` 执行。本 fork 合并后的固定流程是：重新构建、跑下面的检查、提交、推送到 `origin`、重新打包桌面 exe（`start.ps1 -PrepareOnly`，再在 `app/` 执行 `npm run pack`）。
 
-## What this project is
+`AGENTS.md` 与 `CONTRIBUTING.md` 中的分支、PR、评审和标签约定描述的是上游项目；工作要提交给上游时遵循它们，在本 fork 中则提交并推送到 `origin`。
 
-DS Bot is a team of long-lived Bots built on DeepSeek Harness (DSH), shipped in two forms:
+## 这个项目是什么
 
-- `ds-bot/` — the DSH plugin: a Bot team with a shared roster, Bot-to-Bot messages, group chats, memory, context parts, browser/connectors/IM, and both server- and browser-side code.
-- `app/` — the Electron desktop app. It runs a pinned DSH with this plugin through `@deepseek-ai/dsh/profile-boot`, in its own profile and its own `DSH_HOME`, and can import a team from the user's DSH (read-only).
+DS Bot 是一支由长期存续的 Bot 组成的团队，构建在 DeepSeek Harness（DSH）之上，以两种形态交付：
 
-Each Bot is a long-lived identity with a saved profile (instructions, model, thinking level, folder, permissions) stored by the plugin — not a separate DSH installation profile. Its chat, each group chat and background tasks are separate DSH Sessions; long context is condensed in place or continued in a fresh part.
+- `ds-bot/` — DSH 插件：拥有共享花名册、Bot 间消息、群聊、记忆、上下文分段、浏览器/连接器/IM，同时包含服务端和浏览器端代码。
+- `app/` — Electron 桌面应用。它通过 `@deepseek-ai/dsh/profile-boot` 运行固定版本的 DSH 与本插件，使用自己的 profile 和自己的 `DSH_HOME`，并且可以从用户自己的 DSH 导入团队（只读）。
 
-## Architecture
+每个 Bot 都是长期存续的身份，其保存的档案（指令、模型、思考等级、文件夹、权限）由插件存储，而不是独立的 DSH 安装 profile。它的聊天、每个群聊和后台任务都是独立的 DSH 会话；长上下文会在原地压缩，或在新分段中继续。
 
-**Host entry chain.** DSH loads `ds-bot/plugin.js` (`name`/`inject` from `src/host/entry.js`). Its `apply(ctx, config)` lazily imports `index.js`, which builds the runtime object `rt` and calls every host module's `install(rt)` in the fixed `MODULES` order. There is no central event bus: each module registers its own Cordis listeners/tools/effects on `ctx` and publishes the functions other modules call onto `rt`; cross-module calls happen through `rt` at run time, never during install. `index.js:93-100` documents why the order matters (`store` → `contextRuntime` → `coordinationDb` → `ledger` → `dshAdapter` first; `privacy` before `tools`; `extraFolders` before `approvals`; usage metering after request-rewriting listeners). When adding a host module, import it in `index.js`, add it to `MODULES`, and keep that ordering contract in mind.
+## 架构
 
-**State.** The team lives mainly in one JSON file, `<home>/state.json` (default `$DSH_HOME/bot`): roster, rooms, exchange log, settings. `store.js` owns it plus migrations, the home lock and Session→Bot/room indexes. The full-text chat index uses `node:sqlite` FTS5 (`chat-index.js`). Never touch the user's own DSH data from tests or the app.
+**Host 入口链。** DSH 加载 `ds-bot/plugin.js`（`name`/`inject` 来自 `src/host/entry.js`）。它的 `apply(ctx, config)` 延迟导入 `index.js`，由 `index.js` 构建运行时对象 `rt`，并按固定的 `MODULES` 顺序调用每个 host 模块的 `install(rt)`。这里没有中心事件总线：每个模块在 `ctx` 上注册自己的 Cordis 监听器/工具/effect，并把其他模块会调用的函数挂到 `rt` 上；跨模块调用只在运行时通过 `rt` 发生，绝不在 install 阶段发生。`index.js:93-100` 说明了顺序为何重要（`store` → `contextRuntime` → `coordinationDb` → `ledger` → `dshAdapter` 最先；`privacy` 先于 `tools`；`extraFolders` 先于 `approvals`；用量计量在重写请求的监听器之后）。新增 host 模块时，在 `index.js` 中导入它、加入 `MODULES`，并牢记这一顺序契约。
 
-**Request paths.** Model Bots use DSH's agent loop and model service. Local-agent Bots delegate tools, model access and context to an installed CLI. Auxiliary calls (memory review, context steward, handoffs, side chats, image reading) use the model service outside the agent loop. DeepSeek OCR/TTS/ASR and web search/fetch make direct service requests. Do not assume every request goes through DSH model routing.
+**状态。** 团队主要保存在一个 JSON 文件 `<home>/state.json`（默认 `$DSH_HOME/bot`）中：花名册、群、交换日志、设置。`store.js` 负责它以及迁移、home 锁和 Session→Bot/群索引。全文聊天索引使用 `node:sqlite` FTS5（`chat-index.js`）。测试和应用绝不能碰用户自己的 DSH 数据。
 
-**Client ↔ host.** `src/host/channel.js` serves the browser view and the `POST /api/bot` / `GET /api/bot/feed` endpoints. The external API/MCP gateway is under `src/host/api/` (loopback, off by default). Other bridges: `src/host/im/`, `phone.js`/`remote.js`, `local-agents/`, `browser/`, `computer/`.
+**请求路径。** 模型 Bot 使用 DSH 的 agent loop 和模型服务。Local-agent Bot 把工具、模型访问和上下文委托给已安装的 CLI。辅助调用（记忆审阅、上下文管家、交接、侧聊、图片阅读）在 agent loop 之外使用模型服务。DeepSeek OCR/TTS/ASR 以及网页搜索/抓取直接发送服务请求。不要假设每个请求都经过 DSH 模型路由。
 
-**Browser UI.** `src/client/index.js` is the plugin's browser entry; `src/client/team-core/` holds the shared store/actions. Everything under `src/client/` is bundled by `scripts/build-client.mjs` into `ds-bot/client.js`. The bundle is committed so Git installs need no build step.
+**客户端 ↔ host。** `src/host/channel.js` 提供浏览器视图以及 `POST /api/bot` / `GET /api/bot/feed` 端点。外部 API/MCP 网关位于 `src/host/api/`（仅 loopback，默认关闭）。其他桥接：`src/host/im/`、`phone.js`/`remote.js`、`local-agents/`、`browser/`、`computer/`。
 
-**Desktop app.** `app/engine/` is a pure-host `dsbot-engine` bundle that serves `app/ui/dist`; the window loads DS Bot's own frontend, not DSH Web's. `app/src/` holds the Electron main process, first-run/import/move-data and updates; `app/ui/` the renderer.
+**浏览器 UI。** `src/client/index.js` 是插件的浏览器入口；`src/client/team-core/` 保存共享 store/actions。`src/client/` 下的一切由 `scripts/build-client.mjs` 打包进 `ds-bot/client.js`。该打包产物已提交，因此通过 Git 安装时无需构建步骤。
 
-Other top-level parts: `link/` — end-to-end encrypted (Noise IK) relay and protocol; `mobile/` — Expo app and browser-remote export; `browser-plugins/` — optional browser backends; `docker/` — deployment. The plugin's `web-search.js` is an independent `auto` search provider.
+**桌面应用。** `app/engine/` 是纯 host 的 `dsbot-engine` 打包产物，负责提供 `app/ui/dist`；窗口加载 DS Bot 自己的前端，而不是 DSH Web 的前端。`app/src/` 是 Electron 主进程、首次运行/导入/迁移数据和更新；`app/ui/` 是渲染层。
 
-**Decided designs.** Before changing behavior, read the relevant note in `docs/plans/` (index in `docs/plans/README.md`) and `docs/vision.md`. For interface work also read `docs/design/ui-standard.md`. `docs/README.md` has a compact architecture overview (Chinese) and `CONTRIBUTING.md` the path table.
+其他顶层部分：`link/` — 端到端加密（Noise IK）中继与协议；`mobile/` — Expo 应用与浏览器远程导出；`browser-plugins/` — 可选的浏览器后端；`docker/` — 部署。插件的 `web-search.js` 是独立的 `auto` 搜索提供方。
 
-## Commands
+**已决定的设计。** 修改行为前，先读 `docs/plans/` 中相关说明（索引在 `docs/plans/README.md`）和 `docs/vision.md`。界面工作还要读 `docs/design/ui-standard.md`。`docs/README.md` 有简短的中文架构概览，`CONTRIBUTING.md` 有路径表。
 
-Run plugin commands in `ds-bot/`. The root has no `package.json`; `start.ps1` at the root launches the desktop app from source on Windows.
+## 常用命令
 
-One-time setup:
+插件命令在 `ds-bot/` 下执行。根目录没有 `package.json`；根目录的 `start.ps1` 用于在 Windows 上从源码启动桌面应用。
+
+一次性初始化：
 
 ```sh
-npm ci                    # plugin packages and esbuild
-npm ci --prefix ../link   # the phone link's packages (build and a test need them)
-npm run harness           # installs @deepseek-ai/* from dev/harness/package-lock.json
+npm ci                    # 插件依赖和 esbuild
+npm ci --prefix ../link   # 手机 link 的依赖（构建和一个测试需要）
+npm run harness           # 按 dev/harness/package-lock.json 安装 @deepseek-ai/*
 ```
 
-`DSH_HARNESS` points the tests and linter at another DSH install or checkout. The test bench needs a DeepSeek Harness checkout at `../deepseek-harness` (or `DSH_HARNESS`) at the DSH version in the README.
+`DSH_HARNESS` 可让测试和 linter 指向另一份 DSH 安装或代码检出。测试台需要 `../deepseek-harness`（或 `DSH_HARNESS`）处的 DeepSeek Harness 检出，版本与 README 一致。
 
-Daily checks — a change is done when all three pass:
+日常检查——以下三项全部通过才算完成：
 
 ```sh
 npm run build                          # src/client → client.js
-npm test                               # unit tests; also fails if client.js is stale
-node scripts/build-client.mjs --check  # generated bundle matches src/client
+npm test                               # 单元测试；client.js 过期也会失败
+node scripts/build-client.mjs --check  # 生成产物与 src/client 一致
 npm run lint                           # oxlint
 ```
 
-Single test file (Node's built-in test runner; no framework):
+单个测试文件（使用 Node 内置测试运行器，无框架）：
 
 ```sh
 node --import ./test/harness-resolve.mjs --test --test-timeout=120000 --test-force-exit test/about.test.js
 ```
 
-On Windows, the full suite can run as `npm run test:windows` (lower concurrency).
+在 Windows 上，完整套件可运行 `npm run test:windows`（较低并发）。本机有少量测试会因环境而非代码失败：创建符号链接的测试会报 `EPERM`，local-agent 测试会拒绝含空格的 Windows 可执行路径。判定为回归前，先确认是否属于这些情况。
 
-Smoke test — required for changes to `index.js` or `src/host/`:
+冒烟测试——修改 `index.js` 或 `src/host/` 时必须运行：
 
 ```sh
 CONTEXT_WINDOW=100000 CHECK_RATIO=0.45 dev/bench.sh smoke 3096 8796 reset && node dev/smoke.mjs smoke 3096
 dev/bench.sh smoke 3096 8796 stop
 ```
 
-`dev/bench.sh` is POSIX `sh` (use Git Bash/WSL on Windows) and needs two free ports. Bench data stays in `.dsh-test-<name>/`; the mock model needs no API key.
+`dev/bench.sh` 是 POSIX `sh`（Windows 上用 Git Bash/WSL），需要两个空闲端口。测试台数据保存在 `.dsh-test-<name>/`；mock 模型不需要 API key。
 
-Browser-bridge tests — required for changes under `src/host/browser/`:
+浏览器桥测试——修改 `src/host/browser/` 时必须运行：
 
 ```sh
-npx playwright-core install --only-shell chromium   # once
+npx playwright-core install --only-shell chromium   # 只需一次
 npm run test:browser
 ```
 
-Desktop app, from `app/`:
+桌面应用，在 `app/` 下：
 
 ```sh
 npm ci
-npm start          # builds ui/dist first, then starts Electron
+npm start          # 先构建 ui/dist，再启动 Electron
 npm test
-npm run pack       # dist-pack/win-unpacked, mac*, or linux-unpacked
-npm run dist       # installer/AppImage/deb/zip
+npm run pack       # dist-pack/win-unpacked、mac* 或 linux-unpacked
+npm run dist       # 安装包/AppImage/deb/zip
 npm run check-packed
 ```
 
-Run `npm ci` in `app/` again after changing `ds-bot/`; the app keeps a copied snapshot of the plugin while its version is unchanged. A source run on Windows can use `.\start.ps1` from the repository root, which builds the plugin and keeps throwaway data in `.ds-bot-local/`.
+修改 `ds-bot/` 后要在 `app/` 再执行一次 `npm ci`；当插件版本未变时，应用会保留一份插件快照。Windows 上从源码运行可用仓库根目录的 `.\start.ps1`，它会构建插件并把临时数据保存在 `.ds-bot-local/`。
 
-Tracked-file privacy/secret scan (from the repository root; needs `sh`):
+已跟踪文件的隐私/密钥扫描（在仓库根目录，需要 `sh`）：
 
 ```sh
 mkdir -p /tmp/ds-bot-tree && git archive HEAD | tar -x -C /tmp/ds-bot-tree && node scripts/scan.mjs /tmp/ds-bot-tree
 ```
 
-## Repo-specific rules
+## 仓库专用规则
 
-1. **Build on DSH; never patch it.** Use documented plugin APIs and the documented app entry points. Do not depend on files inside a DSH install. If a capability is missing from DSH, stop and say so rather than patching around it.
-2. **`ds-bot/client.js` is generated.** Edit `src/client/`, run `npm run build`, and commit both files. Never hand-edit `client.js`.
-3. **Never create parallel UI primitives.** In `src/client/` and `app/ui/src/`, reuse the canonical carriers from `ds-bot/src/client/ui/`: `DynamicIsland`, `ActionCard`/`SettledCard`/`CardShell`/`CardDock`, `Slider`, `Dialog`, `PopoverMenu`, and `controls.js`. Do not add hand-rolled cards, top popups/banners, range sliders, `role="switch"` switches, native `<select>` or modal dialogs. Colors come from `--bt-*` variables, corner radii from the allowed step list, and motion springs from `motion.js`. Enforced by `test/ui-architecture-guard.test.js` and `test/style-debt.test.js`; when removing a listed legacy deviation, refresh the list with `node scripts/style-debt.mjs --write`.
-4. **Keep tests away from real data.** Use the mock model (`dev/mock-llm.mjs`) and bench data under `.dsh-test-<name>/`. Never point a test at `~/.dsh`, at the desktop app's data, or at a DSH the user runs. The app's import only reads the user's DSH and never writes there.
-5. **No secrets, no copied material.** Never commit/print API keys, tokens, cookies or `DSH_HOME` contents. DS Bot's own interface must be original work; third-party products it connects to may use their official logo, listed in `NOTICE`.
-6. **Comments explain only non-obvious reasons** — a hidden constraint, invariant or workaround. Do not narrate what the code does.
+1. **构建在 DSH 之上；绝不修改 DSH。** 使用文档化的插件 API 和文档化的应用入口。不要依赖 DSH 安装内部的任何文件。如果 DSH 缺少某项能力，停下来说明，而不是打补丁绕过。
+2. **`ds-bot/client.js` 是生成文件。** 修改 `src/client/`，执行 `npm run build`，并同时提交两个文件。绝不手工编辑 `client.js`。
+3. **不要创建并行的 UI 组件。** 在 `src/client/` 和 `app/ui/src/` 中，复用 `ds-bot/src/client/ui/` 的规范载体：`DynamicIsland`、`ActionCard`/`SettledCard`/`CardShell`/`CardDock`、`Slider`、`Dialog`、`PopoverMenu` 和 `controls.js`。不要新增手写卡片、顶部弹层/横幅、range 滑块、`role="switch"` 开关、原生 `<select>` 或手写模态对话框。颜色使用 `--bt-*` 变量，圆角使用允许的档位，动效弹簧来自 `motion.js`。由 `test/ui-architecture-guard.test.js` 和 `test/style-debt.test.js` 强制检查；移除已列出的历史偏差时，用 `node scripts/style-debt.mjs --write` 刷新清单。
+4. **让测试远离真实数据。** 使用 mock 模型（`dev/mock-llm.mjs`）和 `.dsh-test-<name>/` 下的测试台数据。绝不要让测试指向 `~/.dsh`、桌面应用的数据或用户自己运行的 DSH。应用的导入只读取用户的 DSH，绝不写入那里。
+5. **无密钥，无抄袭素材。** 绝不提交或打印 API key、token、cookie 或 `DSH_HOME` 内容。DS Bot 自身的界面必须是原创作品；它连接到的第三方产品可以使用其官方 logo，并列入 `NOTICE`。
+6. **注释只解释非显而易见的原因**——隐藏约束、不变量或变通方案。不要叙述代码在做什么。
 
-Commit messages are English, imperative subject, with the reason in the body. The requester is the commit author; do not set an AI agent/bot as author or committer, and do not add AI `Co-authored-by` lines (human issue/idea credit is covered in `CONTRIBUTING.md`).
+提交信息用英文、祈使句标题，正文写明原因。提交作者是提出需求的人；不要把 AI agent/bot 设为作者或提交者，也不要添加 AI `Co-authored-by` 行（人类 issue/想法的署名规则见 `CONTRIBUTING.md`）。
